@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Din Kültürü oyunları</title>
+<meta name="claude:search" content="Türkçe Din Kültürü dersi için tarayıcıda açılan yedi oyunun toplandığı site. Oyunlar 5, 6 ve 7. sınıf konularına göre dizilir; karta dokununca oyun aynı sayfada açılır. Turkuaz zeminde kemerli pencereler içinde 3B oyun sahneleri vardır. Ders oyunları, din kültürü oyun sitesi, educational games hub.">
+<meta name="description" content="5, 6 ve 7. sınıflar için namaz, oruç, hac ve Kur’an konularında yedi oyun. Ücretsiz, tarayıcıda açılır.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://mahmudyildiz.github.io/din-kulturu-oyunlari/">
+<meta property="og:title" content="Din Kültürü oyunları">
+<meta property="og:description" content="5, 6 ve 7. sınıflar için namaz, oruç, hac ve Kur’an konularında yedi oyun. Ücretsiz, tarayıcıda açılır.">
+<meta property="og:image" content="https://mahmudyildiz.github.io/din-kulturu-oyunlari/gorsel/onizleme.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#0a2429);--ink:light-dark(#12292e,#eef6f5);--soft:light-dark(#48626a,#a9c4c6);
+ --tile:light-dark(#0b6b75,#084a52);--band:light-dark(#e3f3f1,#0f3239);--red:#cf2230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:4px solid #ffc83d;outline-offset:3px;border-radius:8px}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+
+header{background:var(--tile);color:#fff;overflow:hidden}
+.ust{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:end}
+.soz{padding-block:clamp(28px,5vw,72px);align-self:center}
+h1{font-size:clamp(38px,5vw,60px)}
+.soz p{margin-top:14px;font-size:18px;max-width:34ch}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+nav a{background:#fff;color:#0b4f57;font-weight:800;text-decoration:none;padding:10px 18px;min-height:46px;border-radius:99px}
+nav a:hover{background:#ffe9b0}
+.kemer{display:grid;grid-template-columns:3fr 4fr 3fr;gap:clamp(8px,1.4vw,18px);align-items:end;padding-top:clamp(20px,3vw,44px)}
+.kemer a{display:block;border-radius:50% 50% 0 0/34% 34% 0 0;border:clamp(4px,.7vw,9px) solid #fff;border-bottom:0;overflow:hidden;height:clamp(210px,33vw,420px)}
+.kemer a:nth-child(2){height:clamp(260px,40vw,500px)}
+.kemer img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.kemer a:hover img{transform:scale(1.05)}
+
+section{padding-block:clamp(32px,4.5vw,64px)}
+section:nth-of-type(even){background:var(--band)}
+.bas{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:22px}
+h2{font-size:clamp(30px,3.6vw,42px)}
+.bas p{color:var(--soft)}
+.liste{display:grid;gap:clamp(20px,2.6vw,36px);grid-template-columns:repeat(2,minmax(0,1fr))}
+.oyun{display:flex;flex-direction:column;text-decoration:none}
+.oyun .res{border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:var(--tile)}
+.oyun img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.oyun:hover img{transform:scale(1.04)}
+.oyun h3{font-size:27px;margin-top:16px}
+.oyun p{margin-top:6px;max-width:60ch}
+.oyun .yer{color:var(--soft);font-size:15px;font-weight:700}
+.oyun b{align-self:flex-start;margin-top:14px;background:var(--red);color:#fff;font-weight:800;padding:10px 24px;border-radius:99px}
+.oyun:hover b{background:#a91824}
+.genis{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,3vw,44px);align-items:center}
+.genis h3{font-size:clamp(30px,3.4vw,42px);margin-top:0}
+.genis .yazi{display:flex;flex-direction:column}
+footer{background:var(--tile);color:#fff;padding-block:32px;font-size:16px}
+footer p{max-width:70ch}
+
+#oynat{position:fixed;inset:0;background:#06262b;display:flex;flex-direction:column;z-index:9}
+#cubuk{display:flex;align-items:center;gap:10px;background:#084a52;color:#fff;padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}
+#cubuk h2{font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.4}
+#cubuk button{font:800 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:#0b4f57;cursor:pointer}
+#cerceve{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:760px){
+ .ust{grid-template-columns:minmax(0,1fr);gap:0}.soz{padding-bottom:6px}
+ .kemer a{height:44vw}.kemer a:nth-child(2){height:56vw}
+ .liste,.genis{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="site">
+<header><div class="in ust">
+ <div class="soz">
+  <h1>Din Kültürü oyunları</h1>
+  <p>Namaz, oruç, hac ve Kur’an konularında yedi oyun. Hepsi tarayıcıda açılır.</p>
+  <nav aria-label="Bölümler"><a href="#sinif-5">5. sınıf</a><a href="#sinif-6">6. sınıf</a><a href="#sinif-7">7. sınıf</a><a href="#sureler">Sureler</a></nav>
+ </div>
+ <div class="kemer">
+  <a href="#kurani-taniyorum"><img src="gorsel/kurani-taniyorum.jpg" alt="Kur’an’ı tanıyorum oyununu aç" style="object-position:50% 50%"></a>
+  <a href="#ramazan-mahallesi"><img src="gorsel/kemer-ramazan.jpg" alt="Ramazan Mahallesi oyununu aç" style="object-position:50% 50%"></a>
+  <a href="#hac-yolcusu"><img src="gorsel/hac-yolcusu.jpg" alt="Hac Yolcusu oyununu aç" style="object-position:50% 50%"></a>
+ </div>
+</div></header>
+<main id="bolumler"></main>
+<footer><div class="in"><p>Puanlar ve yazdığınız sınıf listeleri yalnızca kullandığınız cihazın tarayıcısında saklanır.</p></div></footer>
+</div>
+
+<div id="oynat" role="dialog" aria-labelledby="oyunAdi" hidden>
+ <div id="cubuk"><button id="geri" type="button">‹ Oyunlar</button><h2 id="oyunAdi"></h2><button id="tam" type="button">Tam ekran</button></div>
+</div>
+
+<script>
+{
+/* OYUN LİSTESİ. Yeni oyun: buraya bir satır, derle.py içindeki OYUNLAR listesine dosya adı, gorsel/ klasörüne aynı adla bir jpg. */
+const BOLUMLER=[
+ {id:'sinif-5',ad:'5. sınıf',konu:'Namaz, Kur’an’ın iç düzeni',oyunlar:[
+  {id:'kurani-taniyorum',ad:'Kur’an’ı tanıyorum',genis:1,yer:'Tek kişilik koşu oyunu',yazi:'Trenlerden kaç, yıldızları topla, soru gelince doğru cevabın kapısından geç. Ayet, durak, sure, cüz, vahiy, Mekki ve Medeni soruları var. “Mushafın içinde” bölümünde sayfalarda gezilir.'},
+  {id:'namaz-yolculugu',ad:'Namaz Yolculuğu',yer:'Akıllı tahtada, 2–6 takımla',yazi:'Takımlar sabahtan yatsıya beş bölümde yarışır: bilgi yarışı, doğru yanlış, sıralama, eşleştirme ve büyük final.'},
+  {id:'namaz-yolculugu-haritasi',ad:'Namaz Yolculuğu Haritası',yer:'Akıllı tahtada, öğrenciler sırayla',yazi:'Abdestten selama 12 duraklı bir harita. Ders modunda konu anlatılır. Sınıf listesini oyunun içinden siz yazarsınız.'}]},
+ {id:'sinif-6',ad:'6. sınıf',konu:'Ramazan ve oruç',oyunlar:[
+  {id:'ramazan-mahallesi',ad:'Ramazan Mahallesi',genis:1,yer:'Bilgisayarda oynanır',yazi:'Bir aileyi sahurdan iftara yönet, davul çalıp evleri sahura kaldır, ezan okunmadan sofraları hazırla, Ramazan boyunca otuz karar ver.'}]},
+ {id:'sinif-7',ad:'7. sınıf',konu:'Hac, umre ve kurban',oyunlar:[
+  {id:'hac-yolcusu',ad:'Hac Yolcusu',genis:1,yer:'Akıllı tahtada oynanır',yazi:'Evden çıkıp haccın on görevini sırayla yapın, sonra eve dönün. Hac 14, umre 6, kurban 7 duraktır.'},
+  {id:'haci-oluyorum',ad:'Hacı Oluyorum',genis:1,yer:'Akıllı tahtada, öğrenciler sırayla',yazi:'Her öğrenci bir yolcu seçer, ihramdan veda tavafına kadar görevleri yapar ve sonunda hac belgesi sınavına girer.'}]},
+ {id:'sureler',ad:'Sureler',konu:'Okunuş ve meal',oyunlar:[
+  {id:'fatiha-oyunu',ad:'Fâtiha Oyunu',genis:1,yer:'Tek kişilik, dokunarak oynanır',yazi:'Ayetleri sırala, okunuşu mealiyle ve kelimeyi anlamıyla eşleştir, eksik kelimeyi bul.'}]}
+];
+const $=i=>document.getElementById(i);
+$('bolumler').innerHTML=BOLUMLER.map(b=>`<section id="${b.id}"><div class="in"><div class="bas"><h2>${b.ad}</h2><p>${b.konu}</p></div><div class="liste">${b.oyunlar.map(o=>`<a class="oyun${o.genis?' genis':''}" href="#${o.id}"><div class="res"><img src="gorsel/${o.id}.jpg" alt="" loading="lazy"></div><div class="yazi oyun"><h3>${o.ad}</h3><p class="yer">${o.yer}</p><p>${o.yazi}</p><b>Oyna</b></div></a>`).join('')}</div></div></section>`).join('');
+
+const OYUN=Object.fromEntries(BOLUMLER.flatMap(b=>b.oyunlar.map(o=>[o.id,{...o,bolum:b.id}])));
+let acik=null,baslik=document.title,kaydir=0;
+function yonlendir(){
+  const id=location.hash.slice(1),o=OYUN[id];
+  if(o){
+    if(acik===id)return;
+    if(!acik)kaydir=scrollY;
+    $('cerceve')?.remove();
+    const f=document.createElement('iframe');
+    f.id='cerceve';f.title=o.ad;f.allow='fullscreen; autoplay';f.allowFullscreen=true;f.src='oyunlar/'+id+'.html';
+    f.onload=()=>f.focus();
+    $('oynat').append(f);
+    $('oyunAdi').textContent=o.ad;$('oynat').hidden=false;$('site').hidden=true;
+    document.title=o.ad;acik=id;
+  }else if(acik){
+    $('cerceve')?.remove();                       // oyunun sesi de böylece durur
+    $('oynat').hidden=true;$('site').hidden=false;document.title=baslik;
+    if(document.fullscreenElement)document.exitFullscreen();
+    const b=OYUN[acik].bolum;acik=null;
+    if(id===b&&kaydir)scrollTo({top:kaydir,behavior:'instant'});else $(id)?.scrollIntoView({behavior:'instant'});
+  }
+}
+$('geri').onclick=()=>{location.hash=OYUN[acik].bolum};
+$('tam').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():$('oynat').requestFullscreen?.();p?.catch(()=>{});$('cerceve')?.focus()};
+$('tam').hidden=!document.fullscreenEnabled;
+addEventListener('hashchange',yonlendir);yonlendir();
+}
+</script>
+</body>
+</html>

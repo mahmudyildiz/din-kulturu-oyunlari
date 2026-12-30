@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hacı Oluyorum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Amiri:wght@400;700&display=swap">
+<style>
+/* Hacı Oluyorum — 7. sınıf Din Kültürü, "Hac ve Umre İbadeti" konusu. Tek dosya, internetsiz de çalışır (sistem yazı tipleriyle). */
+:root{
+  --night:#0d1730; --gold:#e8a33d; --gold2:#f7cf74; --gold3:#b5700f;
+  --sand:#f6ecd9; --paper:#fffaf1; --ink:#2a2118; --muted:#7a6a58; --line:#ead9bb;
+  --ok:#2e9a68; --okbg:#e1f4e9; --bad:#d6453d; --badbg:#fde6e3;
+  --f:'Nunito','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --ar:'Amiri Quran','Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--f);color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#2a3f78 0%,var(--night) 55%,#060b19 100%) fixed;overflow:hidden}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.95}}
+.tw{animation:tw 3s infinite ease-in-out}
+button{font:inherit;cursor:pointer;color:inherit}
+.screen{position:fixed;inset:0;display:none;z-index:1;overflow:auto}
+.screen.on{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .4s}
+
+/* Butonlar */
+.btn{border:none;border-radius:14px;padding:13px 22px;font-size:18px;font-weight:800;transition:transform .1s}
+.btn.primary{background:linear-gradient(180deg,#f5b651,#d9861c);color:#fff;box-shadow:0 4px 0 #a5620c}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #a5620c}
+.btn.green{background:linear-gradient(180deg,#3cb37c,#258a5a);color:#fff;box-shadow:0 4px 0 #1b6943}
+.btn.green:active{transform:translateY(2px);box-shadow:0 2px 0 #1b6943}
+.btn.ghost{background:rgba(255,255,255,.1);color:#f4ead6;border:1px solid rgba(255,255,255,.25)}
+.btn.small{font-size:14px;padding:8px 14px}
+.btn.big{font-size:26px;padding:16px 44px;border-radius:18px}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* Giriş */
+#intro{align-items:center;justify-content:center}
+.intro-wrap{width:min(980px,94vw);text-align:center;color:#f6ecd9;padding:24px 0}
+.intro-art{width:min(780px,94vw);margin:0 auto;aspect-ratio:800/400;border-radius:26px;overflow:hidden;border:3px solid rgba(232,163,61,.6);box-shadow:0 0 90px rgba(232,163,61,.28);background:#0b1430}
+.intro-art svg{width:100%;height:100%;display:block}
+.title{font-size:clamp(46px,8vw,96px);margin:16px 0 0;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff4cc,#f0b54a 55%,#c27c1b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+.subtitle{font-size:clamp(16px,2vw,22px);opacity:.85;margin:10px 0 22px}
+.intro-stat{margin-top:16px;opacity:.8;font-size:16px}
+.mute-fixed{position:fixed;top:14px;right:14px;z-index:30}
+
+/* Öğrenci seçimi */
+#pick{justify-content:center}
+.pick-wrap{width:min(1200px,94vw);padding:26px 0 40px;color:#f6ecd9}
+.pick-wrap h2{font-size:clamp(28px,4vw,44px);margin:0;color:var(--gold2)}
+.pick-wrap header p{margin:6px 0 0;opacity:.8;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;margin-top:20px}
+.scard{background:var(--paper);border:3px solid transparent;border-radius:18px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);transition:.15s;position:relative}
+.scard:hover{transform:translateY(-4px);border-color:var(--gold)}
+.scard .av{width:70px;height:86px;background:linear-gradient(180deg,#eef4f8,#f8f1e3);border-radius:14px}
+.scard .nm{font-size:16px;text-align:center;font-weight:700;line-height:1.25}
+.scard .nm b{color:var(--gold3);margin-right:4px}
+.scard.done{background:linear-gradient(180deg,#fff7df,#f8df9f);border-color:var(--gold)}
+.badge{position:absolute;top:8px;right:8px;background:var(--gold);color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:2px 8px}
+.pick-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap}
+.pick-foot .stat{font-size:18px;color:var(--gold2);font-weight:800}
+
+.modal{position:fixed;inset:0;background:rgba(5,10,25,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.mcard{background:var(--paper);border-radius:24px;padding:26px;width:min(540px,100%);text-align:center;animation:fadeUp .3s}
+.mcard h3{margin:4px 0;font-size:30px;color:#8a4f0f}
+.mcard p{margin:6px 0;color:var(--muted);font-size:17px}
+.rav svg{width:140px;height:172px;background:radial-gradient(circle at 50% 60%,#fff3d6,#f3e4c4);border-radius:22px}
+.gsel{display:flex;gap:10px;justify-content:center;margin:12px 0 20px;flex-wrap:wrap}
+.gbtn{padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:800}
+.gbtn.on{border-color:var(--gold);background:#fff1d6}
+.mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* Oyun */
+#game{flex-direction:column}
+.topbar{display:flex;align-items:center;gap:14px;padding:8px 64px 8px 16px;color:#f4ead6;background:rgba(5,10,25,.6);border-bottom:1px solid rgba(232,163,61,.35);flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;min-width:0}
+.who .mini svg{width:34px;height:42px;background:#f6ecd9;border-radius:10px;display:block}
+.prog{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.pill{min-width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:13px;font-weight:900;background:rgba(255,255,255,.08);color:#cdbf9f;border:1px solid rgba(255,255,255,.18);padding:0 7px}
+.pill.done{background:var(--gold);color:#fff;border-color:var(--gold)}
+.pill.cur{background:#fff;color:var(--night);box-shadow:0 0 0 3px rgba(247,207,116,.65)}
+.tright{display:flex;align-items:center;gap:8px}
+.hata{background:rgba(214,69,61,.18);border:1px solid rgba(214,69,61,.5);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
+.hata.pulse{animation:hp .5s}
+@keyframes hp{50%{transform:scale(1.2);background:rgba(214,69,61,.7)}}
+.icon{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;width:38px;height:38px;font-size:18px;color:#fff}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:16px;padding:14px 16px 16px;min-height:0}
+.stagebox{display:flex;align-items:center;justify-content:center;min-height:0}
+.stage{position:relative;width:min(100%,calc((100vh - 96px)*1.6));aspect-ratio:8/5;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45);border:3px solid rgba(232,163,61,.55);background:#000}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#overlay{position:absolute;inset:0;pointer-events:none}
+#mapWrap{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+#mapWrap.on{opacity:1}
+#map{width:100%;height:100%;display:block}
+.panel{background:var(--paper);border-radius:20px;padding:16px 20px 18px;display:flex;flex-direction:column;min-height:0;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.st-head{border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:12px}
+.st-badge{display:inline-block;background:var(--gold);color:#fff;font-weight:900;border-radius:999px;padding:3px 12px;font-size:13px;letter-spacing:.04em}
+.st-head h2{margin:6px 0 2px;font-size:clamp(22px,2.2vw,28px);color:#8a4f0f;line-height:1.15}
+.st-head p{margin:0;color:var(--muted);font-size:16px}
+#task{animation:fadeUp .3s}
+.tkind{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold3);font-weight:900;margin-bottom:4px}
+.q{font-size:clamp(18px,1.6vw,21px);line-height:1.4;margin-bottom:14px}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:clamp(16px,1.4vw,18px);font-weight:700;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--gold);background:#fff6e6;transform:translateX(3px)}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:#15603e}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:#9b2620;text-decoration:line-through;opacity:.8}
+.opt:disabled{cursor:default}
+.nextopt{display:flex;align-items:center;gap:12px}
+.ni{font-size:26px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:700;text-align:left}
+.chip.sel{background:#fff1d6;border-color:var(--gold)}
+.chip.sel::before{content:"✓ ";color:var(--gold3);font-weight:900}
+.chip.right{background:var(--okbg);border-color:var(--ok);color:#15603e}
+.chip.wrong{background:var(--badbg);border-color:var(--bad);text-decoration:line-through;opacity:.7}
+.fb{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:17px;line-height:1.45}
+.fb.show{display:block;animation:fadeUp .3s}
+.fb.ok{background:var(--okbg);color:#14553a;border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);color:#8d231d;border-left:5px solid var(--bad)}
+.act{margin-top:14px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.note{font-size:17px;line-height:1.45;color:#4a3d30;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.counter{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:4px 0 12px}
+.cn{font-size:58px;font-weight:900;color:var(--gold3);line-height:1}
+.cl{font-size:20px;color:var(--muted);font-weight:800}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.saylog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.saylog span{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-weight:700}
+/* sınıflandırma */
+.sortcard{font-size:clamp(18px,1.7vw,22px);font-weight:800;text-align:center;padding:20px;border-radius:16px;background:#fff;border:2px dashed var(--gold);margin:0 auto 6px;max-width:94%}
+.sortcard.pop{animation:fadeUp .25s}
+.sortleft{text-align:center;color:var(--muted);font-weight:800;font-size:14px;margin-bottom:10px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{min-height:120px;border-radius:16px;border:3px solid var(--bc);background:color-mix(in srgb,var(--bc) 9%,#fff);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bin:hover{background:color-mix(in srgb,var(--bc) 18%,#fff)}
+.bt{font-weight:900;font-size:17px;color:var(--bc)}
+.bl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.mini-chip{font-size:12px;background:#fff;border-radius:8px;padding:3px 7px;border:1px solid rgba(0,0,0,.12);font-weight:700}
+/* sıralama */
+.slots{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}
+.slot{display:flex;align-items:center;gap:10px;min-height:42px;border:2px dashed var(--line);border-radius:12px;padding:5px 10px;background:#fff;cursor:pointer;font-weight:700;font-size:16px}
+.slot.filled{border-style:solid;border-color:var(--gold)}
+.slot.lock{border-color:var(--ok);background:var(--okbg);cursor:default;color:#15603e}
+.slot.wrongflash{border-color:var(--bad);background:var(--badbg)}
+.sn{width:28px;height:28px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:900;color:#8a4f0f;flex:none}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool:empty::after{content:"Hepsini yerleştirdin. Kontrol et!";color:var(--muted);font-size:14px}
+/* eşleştirme */
+.matcher{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mt{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15px;text-align:left;font-weight:700}
+.mt.term{font-weight:900;color:#8a4f0f;font-size:17px}
+.mt.sel{border-color:var(--gold);background:#fff1d6;box-shadow:0 0 0 3px rgba(232,163,61,.3)}
+.mt.right{border-color:var(--ok);background:var(--okbg);color:#14553a}
+/* sahne üstü */
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--ink);padding:7px 14px;border-radius:14px;font-weight:800;font-size:clamp(12px,1.5vw,18px);box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;animation:bub var(--d,2.4s) forwards}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-top-color:inherit;border-bottom:0;transform:translateX(-50%)}
+.bubble{border-color:#fff}
+.bubble.dua{background:#fff7e3;border-color:#fff7e3}
+@keyframes bub{0%{opacity:0;transform:translate(-50%,-80%)}10%{opacity:1;transform:translate(-50%,-100%)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-125%)}}
+.arabic-box{position:absolute;left:50%;top:4%;transform:translateX(-50%);background:rgba(255,250,240,.94);border:2px solid var(--gold);border-radius:16px;padding:8px 18px 6px;text-align:center;width:90%;animation:fadeUp .5s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.arabic{font-family:var(--ar);direction:rtl;font-size:clamp(17px,2.4vw,32px);line-height:1.9;color:#3b2a12}
+.arabic-src{font-size:clamp(10px,1vw,13px);color:var(--muted);font-weight:700}
+.toast{position:absolute;left:50%;top:7%;transform:translateX(-50%);background:rgba(20,30,60,.88);color:#fff;padding:10px 20px;border-radius:14px;font-weight:800;font-size:clamp(13px,1.6vw,20px);animation:fadeUp .4s;text-align:center;max-width:90%}
+.peb{cursor:pointer}
+.peb.off{pointer-events:none;opacity:.35}
+.peb .pulse{animation:pulse 1.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.hill{cursor:pointer}
+.hill:hover .hl{filter:brightness(1.08)}
+.puff{animation:puff .6s forwards;transform-box:fill-box;transform-origin:center}
+@keyframes puff{from{transform:scale(.3);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.hero.walk .body{animation:bob .36s infinite ease-in-out}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.plane{animation:fly 11s linear infinite}
+@keyframes fly{from{transform:translate(-140px,150px)}to{transform:translate(940px,20px)}}
+.ring{animation:ringp 1.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ringp{0%{transform:scale(1);opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* Belge */
+#cert{align-items:center;justify-content:center;padding:20px 0}
+.cert-card{width:min(1000px,94vw);background:linear-gradient(180deg,#fffaf0,#f6e6c6);border-radius:26px;padding:26px;display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;border:6px double var(--gold);box-shadow:0 0 0 10px rgba(232,163,61,.16),0 30px 80px rgba(0,0,0,.5);animation:certIn .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes certIn{from{transform:scale(.6) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.cert-art svg{width:100%;display:block;border-radius:18px;background:radial-gradient(circle at 50% 45%,#2b3f7a,#0b1430)}
+.cert-kicker{display:inline-block;background:#8a4f0f;color:#fff;font-weight:900;letter-spacing:.2em;padding:5px 16px;border-radius:999px;font-size:15px}
+.cert-text h1{margin:12px 0 0;font-size:clamp(26px,3vw,38px);color:#5b3a12;line-height:1.15}
+.cert-big{font-size:clamp(44px,6vw,74px);font-weight:900;line-height:1.05;margin:6px 0 8px;background:linear-gradient(180deg,#e9a63c,#b5700f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert-text p{font-size:18px;line-height:1.45;margin:8px 0;color:#4a3d30}
+.cstars{font-size:46px;letter-spacing:6px;color:var(--gold)}
+.cstars .off{color:#dccfb6}
+.cert-small{font-size:15px!important;color:var(--muted)!important}
+.cert-dua{font-style:italic;font-weight:800;color:#8a4f0f!important}
+.cert-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .main{grid-template-columns:1fr;flex:none}
+  .stage{width:100%}
+  .panel{overflow:visible}
+  .prog{order:3;flex-basis:100%;justify-content:flex-start}
+  .topbar{padding-right:60px}
+  .cert-card{grid-template-columns:1fr}
+  .matcher{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;overflow:visible}
+  #stars,#fx,.cert-row,.mute-fixed{display:none!important}
+  .screen{position:static;display:none!important}
+  #cert.on{display:block!important}
+  .cert-card{box-shadow:none;animation:none;width:100%}
+}
+</style>
+<script>
+function sor(yazi,evet){const d=document.createElement("dialog");d.style.cssText="border:0;border-radius:18px;padding:24px;max-width:420px;font:700 19px/1.4 Nunito,system-ui,sans-serif;color:#1c2733;background:#fff";
+const p=document.createElement("p");p.textContent=yazi;p.style.margin="0 0 18px";d.append(p);
+const ek=(ad,renk,is)=>{const b=document.createElement("button");b.textContent=ad;b.style.cssText="font:inherit;border:0;border-radius:99px;padding:10px 24px;margin-right:10px;cursor:pointer;color:#fff;background:"+renk;b.onclick=()=>{d.close();d.remove();if(is)is();};d.append(b);};
+if(evet){ek("Evet","#cf2230",evet);ek("Vazgeç","#48626a");}else ek("Tamam","#0b6b75");
+document.body.append(d);d.showModal();}
+</script>
+</head>
+<body>
+<div id="stars"></div>
+<button class="icon mute-fixed" id="muteBtn" title="Ses aç/kapat">🔊</button>
+
+<!-- GİRİŞ -->
+<section id="intro" class="screen on">
+  <div class="intro-wrap">
+    <div class="intro-art"><svg id="introSvg" viewBox="0 80 800 400" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <h1 class="title">Hacı Oluyorum</h1>
+    <p class="subtitle">Hac ve Umre İbadeti • Din Kültürü 7. sınıf</p>
+    <button class="btn primary big" id="startBtn">Yolculuğa Başla</button>
+    <div class="intro-stat" id="introStat"></div>
+  </div>
+</section>
+
+<!-- ÖĞRENCİ SEÇİMİ -->
+<section id="pick" class="screen">
+  <div class="pick-wrap">
+    <header><h2>Hac yolcusu kim?</h2><p>Adını seç, hac yolculuğuna çık. Bütün durakları doğru tamamlayan <b>hacı olur!</b></p></header>
+    <div id="grid" class="grid"></div>
+    <div class="pick-foot">
+      <button class="btn ghost" id="backIntro">⟵ Geri</button>
+      <span class="stat" id="pickStat"></span>
+      <button class="btn ghost small" id="resetBtn">Hacılar panosunu sıfırla</button>
+    </div>
+  </div>
+  <div class="modal" id="ready">
+    <div class="mcard">
+      <div class="rav"></div>
+      <h3 class="rname"></h3>
+      <p>Hac yolculuğuna hazır mısın? 10 durak ve bir final sınavı seni bekliyor.</p>
+      <div class="gsel">
+        <button class="gbtn" data-g="e">Erkek hacı (ihramlı)</button>
+        <button class="gbtn" data-g="k">Kız hacı (tesettürlü)</button>
+      </div>
+      <div class="mrow">
+        <button class="btn ghost" style="color:var(--ink);border-color:var(--line);background:#fff" id="readyNo">Vazgeç</button>
+        <button class="btn primary" id="readyGo">Yola Çık ➜</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OYUN -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <div class="who"><span class="mini" id="whoAv"></span><span id="whoName"></span></div>
+    <div class="prog" id="prog"></div>
+    <div class="tright"><span class="hata" id="hataBox">Yanlış: <b id="hata">0</b></span><button class="icon" id="exitBtn" title="Oyundan çık">✕</button></div>
+  </div>
+  <div class="main">
+    <div class="stagebox">
+      <div class="stage">
+        <svg id="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"></svg>
+        <div id="overlay"></div>
+        <div id="mapWrap"><svg id="map" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"></svg></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="st-head"><span class="st-badge" id="stBadge"></span><h2 id="stTitle"></h2><p id="stSub"></p></div>
+      <div id="task"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HAC BELGESİ -->
+<section id="cert" class="screen">
+  <div class="cert-card">
+    <div class="cert-art" id="certArt"></div>
+    <div class="cert-text">
+      <span class="cert-kicker">HAC BELGESİ</span>
+      <h1 id="certName"></h1>
+      <div class="cert-big">Hacı oldun!</div>
+      <p>Haccın şartlarını, farzlarını, vaciplerini ve yapılış sırasını doğru şekilde tamamlayarak hac yolculuğunu bitirdin.</p>
+      <div class="cstars" id="certStars"></div>
+      <p class="cert-small" id="certInfo"></p>
+      <p class="cert-dua">“Haccın mebrur olsun!”</p>
+      <div class="cert-row">
+        <button class="btn primary" id="nextStu">Sıradaki öğrenci ➜</button>
+        <button class="btn green" id="printBtn">Belgeyi yazdır</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<canvas id="fx"></canvas>
+
+<script>
+"use strict";
+/* ============ YARDIMCILAR ============ */
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(ms,fn,ease){ease=ease||(t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2);return new Promise(res=>{const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);fn(ease(t));if(t<1)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});}
+const lin=t=>t;
+function grad(id,stops){return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;}
+function mkBtn(html,cls){const b=document.createElement("button");b.className=cls;b.innerHTML=html;return b;}
+function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
+let LOOPS=[];
+function addLoop(fn){const h={alive:true};const f=t=>{if(!h.alive)return;fn(t);requestAnimationFrame(f);};requestAnimationFrame(f);LOOPS.push(h);return h;}
+function stopLoops(){LOOPS.forEach(h=>h.alive=false);LOOPS=[];}
+
+/* ============ SINIF LİSTESİ (7. sınıf) ============ */
+const STUDENTS=[
+[1,"Yolcu-1","k"],[2,"Yolcu-2","e"],[3,"Yolcu-3","k"],[4,"Yolcu-4","e"],[5,"Yolcu-5","e"],[6,"Yolcu-6","k"],[7,"Yolcu-7","e"],[8,"Yolcu-8","e"],[9,"Yolcu-9","e"],[10,"Yolcu-10","k"],[11,"Yolcu-11","k"],[12,"Yolcu-12","e"],[13,"Yolcu-13","e"],[14,"Yolcu-14","k"],[15,"Yolcu-15","e"],[16,"Yolcu-16","e"],[17,"Yolcu-17","k"]
+].map(([no,ad,g],i)=>({no,ad,g,i}));
+
+const KEY="haciOluyorum.site.v1";
+function loadDB(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.res&&d.g)return d;}catch(e){}return{res:{},g:{}};}
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+let DB=loadDB();
+const genderOf=s=>DB.g[s.no]||s.g;
+
+/* ============ SES ============ */
+const SFX={ctx:null,muted:false,
+ init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();},
+ tone(f,d,type,v,when,slide){if(this.muted||!this.ctx)return;try{const c=this.ctx,t=c.currentTime+(when||0);const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}catch(e){}},
+ ok(){[523,659,784].forEach((f,i)=>this.tone(f,.22,"triangle",.14,i*.09));},
+ bad(){this.tone(190,.3,"sawtooth",.07,0,110);},
+ click(){this.tone(880,.05,"sine",.05);},
+ step(){this.tone(660,.12,"sine",.08);this.tone(990,.1,"sine",.04,.05);},
+ throw(){this.tone(900,.2,"triangle",.07,0,300);},
+ hit(){this.tone(130,.12,"square",.05);},
+ snip(){this.tone(2200,.04,"square",.04);this.tone(1700,.04,"square",.04,.07);},
+ fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>this.tone(f,.32,"triangle",.13,i*.15));}
+};
+
+/* ============ KONFETİ ============ */
+const FX={c:null,x:null,p:[],run:false,
+ init(){this.c=$("#fx");this.x=this.c.getContext("2d");const r=()=>{this.c.width=innerWidth*devicePixelRatio;this.c.height=innerHeight*devicePixelRatio;};r();addEventListener("resize",r);},
+ cols:["#e8a33d","#f7cf74","#ffffff","#2e9a68","#7fc8e8","#d9707a"],
+ burst(n,x,y,sp){sp=sp||1;for(let i=0;i<n;i++)this.p.push({x,y,vx:rnd(-6,6)*sp,vy:rnd(-10,-2)*sp,g:.25,r:rnd(5,10),a:rnd(0,6.3),va:rnd(-.25,.25),c:this.cols[i%this.cols.length],life:rnd(70,130),star:Math.random()<.3});this.go();},
+ rain(n){for(let i=0;i<n;i++)this.p.push({x:rnd(0,innerWidth),y:rnd(-innerHeight,-10),vx:rnd(-1,1),vy:rnd(2,4.5),g:.015,r:rnd(6,11),a:rnd(0,6.3),va:rnd(-.12,.12),c:this.cols[i%this.cols.length],life:600,star:Math.random()<.25});this.go();},
+ go(){if(!this.run){this.run=true;requestAnimationFrame(()=>this.loop());}},
+ loop(){const d=devicePixelRatio,X=this.x;X.clearRect(0,0,this.c.width,this.c.height);this.p=this.p.filter(p=>p.life-->0&&p.y<innerHeight+40);
+  for(const p of this.p){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;X.save();X.translate(p.x*d,p.y*d);X.rotate(p.a);X.fillStyle=p.c;
+   if(p.star){X.beginPath();for(let k=0;k<10;k++){const rr=(k%2?p.r*.45:p.r)*d*.7,an=k*Math.PI/5;X.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);}X.fill();}else X.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);X.restore();}
+  if(this.p.length)requestAnimationFrame(()=>this.loop());else{this.run=false;X.clearRect(0,0,this.c.width,this.c.height);}}
+};
+
+/* ============ KARAKTERLER (yüzsüz) ============ */
+const SCARF=["#7b5ea7","#3f7f8c","#b0556b","#5a7d4f","#c27d3a","#4f6aa8","#8c4f6e","#2f6f6a"];
+const DRESS=["#e9dcc9","#d9c3d6","#cfe0e3","#ead2c2","#d6dcc4","#d3d6ea","#ecd5d0","#d9e6d6"];
+const SHIRT=["#3b78c4","#2e9a8a","#c4603b","#7a5bc4","#3c8f4a","#c49a3b","#c43b6a","#4a5a75"];
+function avatar(o){
+ const sk="#e8b58f",i=o.i||0;let s="";
+ if(o.g==="e"){
+  if(o.outfit==="ihram"){
+   s+=`<rect x="-11" y="-32" width="8.5" height="30" rx="4" fill="${sk}"/><rect x="2.5" y="-32" width="8.5" height="30" rx="4" fill="${sk}"/>
+   <path d="M-14 -3h12v4h-12z M2 -3h12v4h-12z" fill="#8a5a2b"/>
+   <rect x="-28" y="-90" width="9" height="44" rx="4.5" fill="${sk}"/><rect x="19" y="-90" width="9" height="44" rx="4.5" fill="${sk}"/>
+   <path d="M-20 -60 H20 L23 -27 Q0 -23 -23 -27 Z" fill="#fff" stroke="#c9d0d9" stroke-width="1.5"/>
+   <path d="M-8 -58 L-10 -28 M6 -58 L9 -28" stroke="#e1e5ea" stroke-width="1.5"/>
+   <path d="M-17 -98 Q0 -103 17 -98 Q26 -95 28 -84 L28 -70 L20 -69 L21 -56 L-21 -56 L-20 -69 L-28 -70 L-28 -84 Q-26 -95 -17 -98Z" fill="#fff" stroke="#c9d0d9" stroke-width="1.5"/>
+   <path d="M-18 -94 L19 -60" stroke="#dde2e8" stroke-width="2.2" fill="none"/>`;
+  }else{
+   const sh=SHIRT[i%SHIRT.length];
+   s+=`<rect x="-12" y="-52" width="10" height="50" rx="3" fill="#2f3a52"/><rect x="2" y="-52" width="10" height="50" rx="3" fill="#2f3a52"/>
+   <path d="M-15 -4h14v5h-14z M1 -4h14v5h-14z" fill="#222"/>
+   <rect x="-27" y="-92" width="9" height="40" rx="4.5" fill="${sh}"/><rect x="18" y="-92" width="9" height="40" rx="4.5" fill="${sh}"/>
+   <circle cx="-22.5" cy="-51" r="4.5" fill="${sk}"/><circle cx="22.5" cy="-51" r="4.5" fill="${sk}"/>
+   <path d="M-18 -98 Q0 -102 18 -98 L20 -50 L-20 -50Z" fill="${sh}"/>
+   <path d="M-6 -98 L0 -90 L6 -98" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`;
+  }
+  s+=`<rect x="-4" y="-106" width="8" height="10" fill="${sk}"/><circle cx="0" cy="-116" r="13.5" fill="${sk}"/>`;
+  s+=o.shaved?`<path d="M-13 -119 Q-12 -130 0 -130 Q12 -130 13 -119 Q0 -125 -13 -119Z" fill="#6b5240" opacity=".3"/>`
+   :`<path d="M-14.5 -115 Q-15 -132 0 -131 Q15 -132 14.5 -115 Q12 -123 0 -123 Q-12 -123 -14.5 -115Z" fill="#3b2a1d"/>`;
+ }else{
+  const sc=SCARF[i%SCARF.length],dr=DRESS[i%DRESS.length];
+  s+=`<ellipse cx="-7" cy="-1" rx="6.5" ry="3" fill="#5b4a3f"/><ellipse cx="7" cy="-1" rx="6.5" ry="3" fill="#5b4a3f"/>
+  <path d="M-16 -96 Q0 -100 16 -96 L25 -4 Q0 2 -25 -4Z" fill="${dr}" stroke="rgba(0,0,0,.1)"/>
+  <path d="M-15 -92 Q-24 -74 -26 -54 L-19 -52 Q-16 -72 -10 -86Z" fill="${dr}" stroke="rgba(0,0,0,.12)"/>
+  <path d="M15 -92 Q24 -74 26 -54 L19 -52 Q16 -72 10 -86Z" fill="${dr}" stroke="rgba(0,0,0,.12)"/>
+  <circle cx="-22.5" cy="-50" r="4.2" fill="${sk}"/><circle cx="22.5" cy="-50" r="4.2" fill="${sk}"/>
+  <path d="M-3 -84 L-5 -8 M6 -84 L9 -8" stroke="rgba(0,0,0,.06)" stroke-width="2"/>
+  <path d="M0 -134 C-19 -134 -21 -114 -19 -102 L-25 -84 Q0 -74 25 -84 L19 -102 C21 -114 19 -134 0 -134Z" fill="${sc}"/>
+  <path d="M-19 -102 L-25 -84 Q0 -74 25 -84 L19 -102" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>
+  <ellipse cx="0" cy="-113" rx="9.5" ry="11.5" fill="${sk}"/>`;
+ }
+ return s;
+}
+const miniSVG=(o,cls)=>`<svg class="${cls||""}" viewBox="-38 -142 76 150"><g>${avatar(o)}</g></svg>`;
+
+/* ============ DURUM ============ */
+const S={stu:null,g:"e",outfit:"normal",shaved:false,hata:0,st:0,ti:0,tasks:[],done:new Set(),busy:false};
+let HERO=null;
+const heroO=()=>({g:S.g,outfit:S.outfit,shaved:S.shaved,i:S.stu?S.stu.i:0});
+function makeHero(svg,parentSel,x,y,sc){const par=svg.querySelector(parentSel)||svg;HERO=document.createElementNS(NS,"g");HERO.setAttribute("class","hero");HERO.innerHTML=`<ellipse cx="0" cy="0" rx="20" ry="5" fill="#000" opacity=".18"/><g class="body">${avatar(heroO())}</g>`;par.append(HERO);posHero(x,y,sc);return HERO;}
+function posHero(x,y,sc){HERO._p={x,y,sc};HERO.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`);}
+function redrawHero(){if(HERO)HERO.querySelector(".body").innerHTML=avatar(heroO());}
+function walking(on){if(HERO)HERO.classList.toggle("walk",on);}
+async function walkTo(x,y,sc,ms){const p=HERO._p;walking(true);await tween(ms||1000,e=>posHero(p.x+(x-p.x)*e,p.y+(y-p.y)*e,p.sc+(sc-p.sc)*e));walking(false);}
+function svgToScreen(svg,x,y){const m=svg.getScreenCTM();if(!m)return[innerWidth/2,innerHeight/2];const p=new DOMPoint(x,y).matrixTransform(m);return[p.x,p.y];}
+function heroScreen(){if(!HERO)return[innerWidth/2,innerHeight/2];const p=HERO._p;return svgToScreen($("#scene"),p.x,p.y-70*p.sc);}
+function bubble(txt,ms,cls){ms=ms||2400;const p=HERO?HERO._p:{x:400,y:300,sc:1};const d=document.createElement("div");d.className="bubble "+(cls||"");d.style.setProperty("--d",ms+"ms");d.innerHTML=txt;d.style.left=(p.x/8)+"%";d.style.top=Math.max(8,(p.y-142*p.sc)/5)+"%";$("#overlay").append(d);setTimeout(()=>d.remove(),ms);}
+function toast(txt,ms){const d=document.createElement("div");d.className="toast";d.innerHTML=txt;$("#overlay").append(d);setTimeout(()=>d.remove(),ms||2600);}
+
+/* ============ SAHNELER ============ */
+const CY=316,RX=250,RY=70,TH0=110*Math.PI/180;
+function starsSVG(n,maxY){let s="";for(let i=0;i<n;i++)s+=`<circle class="tw" style="animation-delay:${rnd(0,3).toFixed(2)}s" cx="${rnd(0,800).toFixed(0)}" cy="${rnd(0,maxY).toFixed(0)}" r="${rnd(.6,1.8).toFixed(1)}" fill="#fff"/>`;return s;}
+const cloud=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})" fill="#fff" opacity=".9"><ellipse cx="0" cy="0" rx="42" ry="15"/><ellipse cx="-18" cy="-9" rx="20" ry="14"/><ellipse cx="14" cy="-13" rx="24" ry="18"/></g>`;
+const minaret=(x,base,h,lit)=>`<g><rect x="${x-7}" y="${base-h}" width="14" height="${h}" fill="${lit?"#fbf6ea":"#ece4d3"}" stroke="#cbbfa8"/><rect x="${x-10}" y="${base-h*.55}" width="20" height="5" fill="#d8cdb6"/><rect x="${x-10}" y="${base-h*.82}" width="20" height="5" fill="#d8cdb6"/><path d="M${x-7} ${base-h} L${x} ${base-h-24} L${x+7} ${base-h}Z" fill="#cdb98a"/><circle cx="${x}" cy="${base-h-28}" r="3" fill="#d8b24a"/>${lit?`<rect x="${x-14}" y="${base-h}" width="28" height="${h}" fill="#fff6d8" opacity=".12"/>`:""}</g>`;
+function tent(x,y,s){s=s||1;return `<path d="M${x-22*s} ${y} L${x-15*s} ${y-16*s} L${x} ${y-24*s} L${x+15*s} ${y-16*s} L${x+22*s} ${y}Z" fill="#fbfbf7" stroke="#d3d0c6"/>`;}
+function tentRows(y0,rows,step){let s="";for(let r=0;r<rows;r++){const y=y0+r*18,sc=.75+r*.12;for(let x=-10+(r%2)*step/2;x<820;x+=step*sc)s+=tent(x,y,sc);}return s;}
+
+function kaaba(){const x0=312,x1=442,yb=330,yt=190,dx=45,dy=-28;
+ return `<g class="kaaba">
+ <ellipse cx="${(x0+x1+dx)/2}" cy="${yb-8}" rx="128" ry="30" fill="#000" opacity=".13"/>
+ <polygon points="${x0-6},${yb+3} ${x1+6},${yb+3} ${x1+dx+6},${yb+dy+3} ${x1+dx+6},${yb+dy-5} ${x1+6},${yb-5} ${x0-6},${yb-5}" fill="#dcd7cd"/>
+ <polygon points="${x1},${yb} ${x1+dx},${yb+dy} ${x1+dx},${yt+dy} ${x1},${yt}" fill="#1a1a1e"/>
+ <polygon points="${x0},${yt} ${x0+dx},${yt+dy} ${x1+dx},${yt+dy} ${x1},${yt}" fill="#36363c"/>
+ <rect x="${x0}" y="${yt}" width="${x1-x0}" height="${yb-yt}" fill="#0d0d10"/>
+ <rect x="${x0}" y="${yt+24}" width="${x1-x0}" height="13" fill="#caa53f"/>
+ <polygon points="${x1},${yt+24} ${x1+dx},${yt+24+dy} ${x1+dx},${yt+37+dy} ${x1},${yt+37}" fill="#a8892f"/>
+ <line x1="${x0+5}" y1="${yt+30.5}" x2="${x1-5}" y2="${yt+30.5}" stroke="#7d6118" stroke-width="2.4" stroke-dasharray="7 3 2 3"/>
+ <rect x="${x0+20}" y="${yt+60}" width="28" height="50" rx="2" fill="#d6b24b" stroke="#8a6d20" stroke-width="1.5"/>
+ <line x1="${x0+34}" y1="${yt+62}" x2="${x0+34}" y2="${yt+108}" stroke="#8a6d20"/>
+ <rect x="${x0+16}" y="${yt+110}" width="36" height="4" fill="#caa53f"/>
+ <circle cx="${x0+4}" cy="${yb-34}" r="6.5" fill="#1f1a1a" stroke="#d5d9df" stroke-width="3.2"/>
+ <g class="hacerLbl" opacity="0" style="transition:opacity .4s">
+  <line x1="${x0}" y1="${yb-36}" x2="${x0-58}" y2="${yb-74}" stroke="#fff" stroke-width="2.5"/>
+  <rect x="${x0-160}" y="${yb-102}" width="118" height="28" rx="14" fill="#fff"/>
+  <text x="${x0-101}" y="${yb-83}" text-anchor="middle" font-size="15" font-weight="800" fill="#5b3a12" font-family="Nunito,Segoe UI,sans-serif">Hacerülesved</text>
+ </g></g>`;}
+function arcade(night){let s=`<rect x="0" y="150" width="800" height="92" fill="${night?"#e2d9c7":"#efe6d5"}"/>`;
+ for(let x=0;x<800;x+=32){s+=`<path d="M${x+5} 240 V202 Q${x+16} 184 ${x+27} 202 V240Z" fill="${night?"#f7d98f":"#cbbd9f"}" opacity="${night?.9:.7}"/><path d="M${x+8} 192 V172 Q${x+16} 160 ${x+24} 172 V192Z" fill="${night?"#f7d98f":"#d8ccb2"}" opacity="${night?.75:.6}"/>`;}
+ return s+`<rect x="0" y="146" width="800" height="6" fill="#d9ceb8"/>`;}
+
+function kaabaScene(svg,opt){opt=opt||{};const p=svg.id+"K",tm=opt.time||"day",night=tm==="night",eve=tm==="evening";
+ const sky=night?["#08102a","#22325f"]:eve?["#3e4f8c","#f2b077"]:["#69aee6","#dcf0fb"];
+ let h=`<defs>${grad(p+"s",[[0,sky[0]],[1,sky[1]]])}${grad(p+"f",night?[[0,"#c9cfda"],[1,"#eef0f4"]]:[[0,"#ece5d6"],[1,"#fbf8f1"]])}
+  <clipPath id="${p}cb"><rect width="800" height="${CY}"/></clipPath><clipPath id="${p}cf"><rect y="${CY}" width="800" height="${500-CY}"/></clipPath>
+  <radialGradient id="${p}gl"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+  <rect width="800" height="500" fill="url(#${p}s)"/>`;
+ if(night)h+=starsSVG(55,140);
+ if(eve)h+=`<circle cx="110" cy="118" r="30" fill="#ffd27a" opacity=".9"/>`;
+ if(!night&&!eve)h+=cloud(620,70,1)+cloud(170,50,.8);
+ h+=[60,230,570,740].map(x=>minaret(x,242,150,night)).join("")+arcade(night);
+ h+=`<rect y="240" width="800" height="260" fill="url(#${p}f)"/>`;
+ let far="";for(let i=0;i<150;i++)far+=`<ellipse cx="${rnd(0,800).toFixed(0)}" cy="${rnd(244,266).toFixed(0)}" rx="2" ry="3.4" fill="${Math.random()<.8?"#fff":"#9a8f80"}" opacity=".85"/>`;h+=far;
+ if(night||opt.final)h+=`<ellipse cx="400" cy="290" rx="320" ry="150" fill="url(#${p}gl)"/>`;
+ h+=`<ellipse cx="400" cy="${CY}" rx="${RX*1.38}" ry="${RY*1.42}" fill="none" stroke="#000" stroke-opacity=".05" stroke-width="40"/>`;
+ h+=`<g class="cb" clip-path="url(#${p}cb)"></g><g class="hb"></g>${kaaba()}<g class="cf" clip-path="url(#${p}cf)"></g><g class="hf"></g>`;
+ svg.innerHTML=h;
+ const back=svg.querySelector(".cb"),front=svg.querySelector(".cf");const people=[];
+ const mk=(inner,par)=>{const g=document.createElementNS(NS,"g");g.innerHTML=inner;par.append(g);return g;};
+ for(let i=0;i<(opt.crowd||75);i++){const c=Math.random()<.78?"#ffffff":["#e8e1d6","#3d3d48","#6b5a7a","#c9b79a","#2f4f5f"][i%5];
+  const inner=`<ellipse cx="0" cy="-9" rx="4.6" ry="9.5" fill="${c}" stroke="#b9b0a0" stroke-width=".6"/><circle cx="0" cy="-21.5" r="3.6" fill="${c==="#ffffff"?"#c99a76":c}"/>`;
+  const q={a:rnd(0,6.28),k:rnd(.66,1.36),sp:rnd(.0022,.004)};q.gb=mk(inner,back);q.gf=mk(inner,front);people.push(q);}
+ (opt.walkers||[]).forEach((o,j)=>{const inner=avatar(o);const q={a:TH0-j*.55,k:1,sp:.0042,big:true};q.gb=mk(inner,back);q.gf=mk(inner,front);people.push(q);});
+ addLoop(()=>{for(const q of people){q.a-=q.sp;const x=400+RX*q.k*Math.cos(q.a),y=CY+RY*q.k*Math.sin(q.a);const s=q.big?(.42+.14*Math.sin(q.a)):(1+.35*Math.sin(q.a));const tr=`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`;q.gb.setAttribute("transform",tr);q.gf.setAttribute("transform",tr);}});
+ if(opt.tavaf){makeHero(svg,".hf",400+RX*Math.cos(TH0),CY+RY*Math.sin(TH0),.5+.14*Math.sin(TH0));}
+ if(opt.final){makeHero(svg,".hf",400,452,.95);}
+}
+function tavafPos(a){const x=400+RX*Math.cos(a),y=CY+RY*Math.sin(a);return{x,y,sc:.5+.14*Math.sin(a),front:Math.sin(a)>=0};}
+async function tavafLap(ms){const svg=$("#scene");const hf=svg.querySelector(".hf"),hb=svg.querySelector(".hb");walking(true);
+ await tween(ms,e=>{const a=TH0-e*Math.PI*2;const p=tavafPos(a);const par=p.front?hf:hb;if(HERO.parentNode!==par)par.append(HERO);posHero(p.x,p.y,p.sc);},lin);walking(false);}
+
+const SCENES={
+ home(svg){
+  let city="";let x=-5;while(x<800){const w=rnd(34,68),hh=rnd(60,165);city+=`<rect x="${x.toFixed(0)}" y="${(330-hh).toFixed(0)}" width="${w.toFixed(0)}" height="${hh.toFixed(0)}" fill="${["#a9bdd4","#9db2cb","#b6c7da"][Math.floor(rnd(0,3))]}"/>`;
+   for(let wy=330-hh+10;wy<318;wy+=16)for(let wx=x+6;wx<x+w-8;wx+=12)city+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="5" height="7" fill="#eef4fa" opacity=".75"/>`;x+=w+rnd(2,8);}
+  svg.innerHTML=`<defs>${grad("hs",[[0,"#78bdf0"],[1,"#e6f4fc"]])}${grad("hg",[[0,"#c5e2a2"],[1,"#8cc26c"]])}</defs>
+  <rect width="800" height="500" fill="url(#hs)"/><circle cx="660" cy="92" r="62" fill="#ffe07a" opacity=".25"/><circle cx="660" cy="92" r="38" fill="#ffe07a"/>
+  ${cloud(170,80,1)}${cloud(470,60,.7)}${city}
+  <g transform="translate(560,330)"><rect x="-40" y="-40" width="80" height="40" fill="#eae3d3"/><path d="M-30 -40 Q0 -86 30 -40Z" fill="#c9cdd3"/><rect x="48" y="-120" width="10" height="120" fill="#eae3d3"/><path d="M48 -120 L53 -140 L58 -120Z" fill="#9aa3ad"/></g>
+  <rect y="330" width="800" height="170" fill="url(#hg)"/><rect y="412" width="800" height="44" fill="#cfc8b9"/><path d="M0 434 H800" stroke="#fff" stroke-width="4" stroke-dasharray="26 22"/>
+  <g class="plane"><g transform="rotate(-8)"><path d="M0 0 L46 -5 Q56 -5 58 0 Q56 5 46 5 Z" fill="#fff"/><path d="M20 -3 L8 -20 L15 -20 L32 -3Z M20 3 L8 20 L15 20 L32 3Z" fill="#dfe6ee"/><path d="M2 -1 L-3 -11 L4 -11 L9 -1Z" fill="#c43b3b"/></g></g>
+  <g transform="translate(352,446)"><rect x="0" y="-36" width="30" height="36" rx="4" fill="#b5563c"/><rect x="9" y="-44" width="12" height="9" rx="3" fill="none" stroke="#6b2f1f" stroke-width="3"/><rect x="0" y="-22" width="30" height="4" fill="#8a3d27"/></g>
+  <g class="hl"></g>`;
+  makeHero(svg,".hl",300,450,1.15);
+ },
+ mikat(svg){
+  svg.innerHTML=`<defs>${grad("ms",[[0,"#f19f7d"],[.55,"#fbd3a6"],[1,"#fdebd0"]])}${grad("mg",[[0,"#e7c595"],[1,"#d4a56c"]])}</defs>
+  <rect width="800" height="500" fill="url(#ms)"/><circle cx="560" cy="300" r="70" fill="#fff1c2" opacity=".35"/><circle cx="560" cy="300" r="46" fill="#fff1c2"/>
+  <path d="M0 300 L90 220 L170 270 L260 200 L360 280 L450 230 L560 290 L660 210 L800 280 V330 H0Z" fill="#b98a66" opacity=".75"/>
+  <path d="M0 336 L120 272 L230 322 L330 262 L470 334 L600 282 L720 322 L800 300 V340 H0Z" fill="#a3734f"/>
+  <rect y="334" width="800" height="166" fill="url(#mg)"/>
+  <path d="M370 334 L430 334 L650 500 L150 500Z" fill="#857868"/><path d="M400 338 L400 500" stroke="#f1e3b0" stroke-width="4" stroke-dasharray="14 14"/>
+  <rect x="596" y="300" width="8" height="122" fill="#6b4d33"/>
+  <g><rect x="516" y="246" width="176" height="66" rx="9" fill="#2f6f4f" stroke="#fff" stroke-width="3"/><text x="604" y="276" text-anchor="middle" fill="#fff" font-weight="900" font-size="24" font-family="Nunito,Segoe UI,sans-serif">MİKAT</text><text x="604" y="300" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Nunito,Segoe UI,sans-serif">Mekke ➜</text></g>
+  <g fill="#7d8f4f"><ellipse cx="90" cy="420" rx="22" ry="9"/><ellipse cx="720" cy="452" rx="26" ry="10"/><ellipse cx="690" cy="380" rx="16" ry="7"/></g>
+  <g class="hl"></g>`;
+  makeHero(svg,".hl",255,452,1.15);
+ },
+ kaaba(svg,opt){kaabaScene(svg,opt);},
+ arafat(svg){
+  const hy=x=>330-138*Math.pow(Math.max(0,Math.sin(Math.PI*(x-330)/380)),1.15);
+  let hp="M330 332";for(let x=330;x<=710;x+=10)hp+=` L${x} ${hy(x).toFixed(1)}`;hp+=" L710 332Z";
+  const peak=hy(520);let crowd="";
+  for(let i=0;i<170;i++){const x=rnd(345,700),y=rnd(hy(x)+6,330);crowd+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="2.4" ry="3.8" fill="#fff"/>`;}
+  for(let i=0;i<260;i++){const x=rnd(0,800),y=rnd(336,490);if(x<300&&y>380)continue;crowd+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(2+(y-330)/60).toFixed(1)}" ry="${(3.6+(y-330)/35).toFixed(1)}" fill="${Math.random()<.85?"#fff":"#6b5a7a"}"/>`;}
+  svg.innerHTML=`<defs>${grad("as",[[0,"#5fa8e0"],[1,"#d6ecfa"]])}${grad("ass",[[0,"#3a3a78"],[.5,"#d9707a"],[1,"#f7b267"]])}${grad("ag",[[0,"#e9d2a6"],[1,"#d9b981"]])}</defs>
+  <rect width="800" height="500" fill="url(#as)"/><rect id="sunset" width="800" height="500" fill="url(#ass)" opacity="0" style="transition:opacity 1.3s"/>
+  <g id="sun" style="transition:transform 1.3s ease"><circle cx="600" cy="110" r="62" fill="#ffd76a" opacity=".3"/><circle cx="600" cy="110" r="34" fill="#ffd76a"/></g>
+  <path d="M0 310 L80 268 L170 300 L250 262 L330 300 L420 270 L520 296 L640 258 L740 292 L800 276 V330 H0Z" fill="#b99b7c" opacity=".8"/>
+  <rect y="326" width="800" height="174" fill="url(#ag)"/>
+  <path d="${hp}" fill="#94704c"/><path d="M420 300 L450 280 L470 300Z M560 262 L590 250 L600 270Z M640 300 L660 290 L680 312Z" fill="#7a5a3a"/>
+  <rect x="513" y="${(peak-64).toFixed(0)}" width="14" height="64" fill="#f7f7f3" stroke="#d8d8d0"/><rect x="507" y="${(peak-4).toFixed(0)}" width="26" height="8" fill="#eeeae0"/>
+  ${tentRows(342,2,52).replace(/<path/g,'<path opacity=".9"')}
+  ${crowd}
+  <rect id="dusk" width="800" height="500" fill="#2a1840" opacity="0" style="transition:opacity 1.3s"/>
+  <g class="hl"></g>`;
+  makeHero(svg,".hl",180,452,1.15);
+ },
+ muzdelife(svg){
+  let pebs="";const pos=[];let tries=0;
+  while(pos.length<12&&tries<500){tries++;const x=rnd(290,770),y=rnd(390,485);if(pos.every(p=>Math.hypot(p[0]-x,p[1]-y)>48))pos.push([x,y]);}
+  svg.innerHTML=`<defs>${grad("zs",[[0,"#070d24"],[1,"#2b3062"]])}${grad("zg",[[0,"#4d4131"],[1,"#2c251c"]])}<mask id="moonM"><rect width="800" height="500" fill="#fff"/><circle cx="676" cy="70" r="24" fill="#000"/></mask></defs>
+  <rect width="800" height="500" fill="url(#zs)"/>${starsSVG(70,260)}
+  <circle cx="662" cy="80" r="26" fill="#fff4c8" mask="url(#moonM)"/>
+  <path d="M0 300 L100 250 L200 290 L320 240 L430 290 L560 250 L680 296 L800 262 V330 H0Z" fill="#1d1a30"/>
+  <rect y="322" width="800" height="178" fill="url(#zg)"/>
+  <g transform="translate(560,330)" opacity=".9"><rect x="-60" y="-34" width="120" height="34" fill="#cfc6b6"/><path d="M-26 -34 Q0 -70 26 -34Z" fill="#bdb3a2"/><rect x="-74" y="-90" width="10" height="90" fill="#d8d0c0"/><rect x="64" y="-90" width="10" height="90" fill="#d8d0c0"/>${[-44,-22,0,22,44].map(x=>`<rect x="${x-4}" y="-24" width="8" height="12" fill="#ffd97a"/>`).join("")}</g>
+  ${[60,140,230,330,420,700,760].map(x=>`<circle cx="${x}" cy="${rnd(330,346).toFixed(0)}" r="3" fill="#ffd97a"/><circle cx="${x}" cy="${rnd(330,346).toFixed(0)}" r="9" fill="#ffd97a" opacity=".18"/>`).join("")}
+  <g opacity=".55">${tentRows(352,1,60)}</g>
+  <g class="pebs"></g><g class="hl"></g>`;
+  const g=svg.querySelector(".pebs");
+  pos.forEach(([x,y])=>{const e=document.createElementNS(NS,"g");e.setAttribute("class","peb");e._pos={x,y};e.setAttribute("transform",`translate(${x.toFixed(0)},${y.toFixed(0)})`);
+   e.innerHTML=`<circle r="24" fill="transparent"/><circle class="pulse" r="11" fill="none" stroke="#f7cf74" stroke-width="2"/><ellipse rx="8.5" ry="6" fill="#a39d92"/><ellipse cx="-2.5" cy="-2" rx="3.2" ry="1.7" fill="#dcd7ce"/>`;g.append(e);});
+  makeHero(svg,".hl",150,445,1.1);
+ },
+ mina(svg,opt){opt=opt||{};
+  let extra="";
+  if(opt.jam){extra+=`<ellipse cx="580" cy="364" rx="100" ry="22" fill="#bfb3a0"/><ellipse cx="580" cy="358" rx="84" ry="16" fill="#cfc4b2"/>
+   <rect x="552" y="172" width="56" height="190" fill="#b9ab92"/>${[0,1,2,3,4,5,6,7,8,9].map(k=>`<line x1="552" y1="${190+k*18}" x2="608" y2="${190+k*18}" stroke="#a09278" stroke-width="2"/>`).join("")}
+   ${[0,1,2,3,4,5,6,7,8,9].map(k=>`<line x1="${k%2?572:588}" y1="${172+k*18}" x2="${k%2?572:588}" y2="${190+k*18}" stroke="#a09278" stroke-width="2"/>`).join("")}
+   <rect x="546" y="160" width="68" height="14" fill="#a89980"/><rect x="552" y="172" width="12" height="190" fill="#fff" opacity=".12"/><g class="hitfx"></g>`;}
+  if(opt.sheep){const sheep=(x,y,s,f)=>`<g transform="translate(${x},${y}) scale(${f?-s:s},${s})"><rect x="-18" y="-14" width="5" height="16" fill="#3b332c"/><rect x="10" y="-14" width="5" height="16" fill="#3b332c"/><ellipse cx="0" cy="-26" rx="30" ry="17" fill="#f3eee2"/><circle cx="-18" cy="-34" r="11" fill="#f3eee2"/><circle cx="2" cy="-40" r="12" fill="#f3eee2"/><circle cx="18" cy="-34" r="10" fill="#f3eee2"/><ellipse cx="32" cy="-34" rx="9" ry="12" fill="#3b332c"/><ellipse cx="30" cy="-44" rx="7" ry="3" fill="#3b332c"/></g>`;
+   extra+=sheep(540,430,1.2)+sheep(660,456,1.3,true)+sheep(600,386,.9);}
+  if(opt.tiras){extra+=`<g class="scis" opacity="0" transform="translate(452,268)"><g class="sa"><path d="M0 0 L-40 -9" stroke="#9aa3ad" stroke-width="6" stroke-linecap="round"/><circle cx="12" cy="5" r="8" fill="none" stroke="#c0392b" stroke-width="4.5"/></g><g class="sb"><path d="M0 0 L-40 9" stroke="#b7bfc8" stroke-width="6" stroke-linecap="round"/><circle cx="12" cy="-5" r="8" fill="none" stroke="#c0392b" stroke-width="4.5"/></g><circle r="3" fill="#555"/></g>`;}
+  svg.innerHTML=`<defs>${grad("ns",[[0,"#86c3ec"],[1,"#f3f6ef"]])}${grad("ng",[[0,"#e7d3ab"],[1,"#d4b682"]])}</defs>
+  <rect width="800" height="500" fill="url(#ns)"/>${cloud(140,70,.9)}${cloud(560,50,.7)}
+  <path d="M0 270 L110 210 L220 250 L330 190 L450 250 L560 200 L690 252 L800 222 V300 H0Z" fill="#c7a27e"/>
+  <rect y="292" width="800" height="208" fill="url(#ng)"/>
+  ${tentRows(300,3,46)}
+  ${opt.tiras?`<rect y="330" width="800" height="170" fill="#e2cda2" opacity=".55"/>`:""}
+  ${extra.includes("hitfx")?extra:""}
+  <g class="hl"></g>
+  ${extra.includes("hitfx")?"":extra}`;
+  if(opt.jam)makeHero(svg,".hl",200,446,1.12);
+  else if(opt.sheep)makeHero(svg,".hl",330,446,1.15);
+  else makeHero(svg,".hl",400,468,1.65);
+ },
+ say(svg){
+  svg.innerHTML=`<defs>${grad("sf",[[0,"#efe9dd"],[1,"#fbf8f2"]])}${grad("sw",[[0,"#e7dfcf"],[1,"#f3ede1"]])}</defs>
+  <rect width="800" height="500" fill="url(#sw)"/>
+  <rect width="800" height="96" fill="#ddd3c0"/>${[0,1,2,3,4,5,6,7,8].map(k=>`<line x1="${k*100}" y1="0" x2="${k*100}" y2="96" stroke="#cfc4ae" stroke-width="3"/>`).join("")}
+  <rect x="290" y="46" width="220" height="12" rx="6" fill="#3fd17a"/><rect x="270" y="38" width="260" height="28" rx="14" fill="#3fd17a" opacity=".22"/>
+  <text x="400" y="86" text-anchor="middle" font-size="12" font-weight="800" fill="#2e8a55" font-family="Nunito,Segoe UI,sans-serif">yeşil ışıklar</text>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(k=>`<path d="M${k*64+8} 300 V150 Q${k*64+32} 110 ${k*64+56} 150 V300Z" fill="#f8f4ec" stroke="#d7ccb6" stroke-width="2"/>`).join("")}
+  <rect y="296" width="800" height="204" fill="url(#sf)"/>
+  ${[0,1,2].map(k=>`<line x1="0" y1="${352+k*38}" x2="800" y2="${352+k*38}" stroke="#ddd4c2" stroke-width="2"/>`).join("")}
+  <g class="hill" id="safa"><path class="hl" d="M0 500 L0 300 Q40 248 92 262 Q150 236 204 292 Q240 336 262 500Z" fill="#8d7b66"/><path d="M40 300 L70 284 L90 304Z M140 280 L170 270 L182 292Z" fill="#a8957d"/>
+   <rect x="52" y="214" width="118" height="38" rx="10" fill="#2f6f4f" stroke="#fff" stroke-width="3"/><text x="111" y="241" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Nunito,Segoe UI,sans-serif">SAFA</text></g>
+  <g class="hill" id="merve"><path class="hl" d="M800 500 L800 300 Q760 248 708 262 Q650 236 596 292 Q560 336 538 500Z" fill="#8a7864"/><path d="M760 300 L730 284 L710 304Z M660 280 L630 270 L618 292Z" fill="#a8957d"/>
+   <rect x="622" y="214" width="138" height="38" rx="10" fill="#2f6f4f" stroke="#fff" stroke-width="3"/><text x="691" y="241" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Nunito,Segoe UI,sans-serif">MERVE</text></g>
+  <g class="crowd"></g><g class="hl2"></g>`;
+  const g=svg.querySelector(".crowd");const ws=[];
+  for(let i=0;i<24;i++){const w={x:rnd(260,540),y:rnd(352,428),d:Math.random()<.5?1:-1,sp:rnd(.35,.8)};ws.push(w);}
+  ws.sort((a,b)=>a.y-b.y).forEach(w=>{w.el=document.createElementNS(NS,"g");const c=Math.random()<.8?"#fff":"#5a4f66";w.el.innerHTML=`<ellipse cx="0" cy="-10" rx="5" ry="10" fill="${c}" stroke="#bbb" stroke-width=".6"/><circle cx="0" cy="-23" r="3.8" fill="${c==="#fff"?"#c99a76":c}"/>`;g.append(w.el);});
+  addLoop(()=>ws.forEach(w=>{w.x+=w.d*w.sp;if(w.x>555||w.x<245)w.d*=-1;const s=.75+(w.y-350)/180;w.el.setAttribute("transform",`translate(${w.x.toFixed(1)},${w.y.toFixed(1)}) scale(${s.toFixed(2)})`);}));
+  makeHero(svg,".hl2",SAYX.S,456,1.08);
+ }
+};
+const SAYX={S:222,M:578};
+
+/* ============ HARİTA ============ */
+const nodeAng=i=>(180+(i-1)*35)*Math.PI/180;
+const MP=a=>[400+240*Math.cos(a),255+172*Math.sin(a)];
+function drawMap(target){const svg=$("#map");
+ let h=`<defs>${grad("mpg",[[0,"#f8f0e0"],[1,"#e9d6b2"]])}</defs><rect width="800" height="500" fill="url(#mpg)"/>
+ <g fill="#d9c49d" opacity=".45"><path d="M40 90 Q120 40 210 80 Q260 140 200 200 Q120 230 70 180Z"/><path d="M560 60 Q680 40 760 110 Q770 200 690 220 Q600 190 570 130Z"/><path d="M90 330 Q170 300 220 360 Q230 450 150 470 Q80 430 90 330Z"/><path d="M560 330 Q650 300 730 350 Q760 430 680 470 Q590 460 560 330Z"/></g>
+ <ellipse cx="400" cy="255" rx="240" ry="172" fill="none" stroke="#5b4636" stroke-width="10" opacity=".85"/>
+ <ellipse cx="400" cy="255" rx="140" ry="92" fill="none" stroke="#8a7055" stroke-width="3" stroke-dasharray="14 12" opacity=".45"/>
+ <g transform="translate(400,248)"><rect x="-26" y="-30" width="52" height="52" rx="3" fill="#121214"/><rect x="-26" y="-18" width="52" height="7" fill="#c9a640"/><rect x="-16" y="-2" width="10" height="18" fill="#c9a640"/></g>
+ <text x="400" y="304" text-anchor="middle" font-size="17" font-weight="800" fill="#5b4636" font-family="Nunito,Segoe UI,sans-serif">Mekke ve çevresi</text>`;
+ for(let i=1;i<=10;i++){const a=nodeAng(i);const[x,y]=MP(a);const d=S.done.has(i),t=i===target;const ca=Math.cos(a),sa=Math.sin(a);const anc=ca>.4?"start":ca<-.4?"end":"middle";const lx=anc==="start"?x+34:anc==="end"?x-34:x;const ly=anc!=="middle"?y+6:(sa<0?y-36:y+50);
+  h+=`<g>${t?`<circle class="ring" cx="${x}" cy="${y}" r="26" fill="none" stroke="#e8a33d" stroke-width="4"/>`:""}<circle cx="${x}" cy="${y}" r="24" fill="${d?"#e8a33d":"#fffaf1"}" stroke="${t?"#d6453d":"#b9781c"}" stroke-width="5"/>
+  <text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="900" fill="${d?"#fff":"#5b4636"}" font-family="Nunito,Segoe UI,sans-serif">${d?"✓":i}</text>
+  <text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="16" font-weight="800" fill="${t?"#b5420f":"#5b4636"}" font-family="Nunito,Segoe UI,sans-serif">${ST[i].name}</text></g>`;}
+ h+=`<g id="tok" class="hero walk"><ellipse cx="0" cy="0" rx="20" ry="5" fill="#000" opacity=".2"/><g class="body">${avatar(heroO())}</g></g>`;
+ svg.innerHTML=h;
+}
+async function mapTravel(from,to){const w=$("#mapWrap");drawMap(to);const tok=$("#tok");
+ const a1=nodeAng(to),a0=from>=1?nodeAng(from):nodeAng(1)-.55;
+ const place=a=>{const[x,y]=MP(a);tok.setAttribute("transform",`translate(${x.toFixed(1)},${(y-22).toFixed(1)}) scale(.42)`);};place(a0);
+ const T=shell("Yolculuk",`<b>${ST[to].name}</b> durağına gidiyorsun…`);T.body.innerHTML=`<p class="note">${ST[to].why||""}</p>`;
+ w.classList.add("on");await wait(450);SFX.step();
+ await tween(1500,e=>place(a0+(a1-a0)*e));SFX.step();await wait(500);w.classList.remove("on");await wait(320);}
+
+/* ============ GÖREV MOTORU ============ */
+function shell(kind,q){const T=$("#task");T.style.animation="none";void T.offsetWidth;T.style.animation="";
+ T.innerHTML=`<div class="tkind">${kind}</div><div class="q">${q}</div><div class="tbody"></div><div class="fb"></div><div class="act"></div>`;
+ $(".panel").scrollTop=0;return{body:T.querySelector(".tbody"),fb:T.querySelector(".fb"),act:T.querySelector(".act")};}
+function fbk(fb,ok,html){fb.className="fb show "+(ok?"ok":"bad");fb.innerHTML=(ok?"<b>✔</b> ":"<b>✘</b> ")+html;}
+function mistake(){S.hata++;$("#hata").textContent=S.hata;const hb=$("#hataBox");hb.classList.remove("pulse");void hb.offsetWidth;hb.classList.add("pulse");SFX.bad();}
+function good(){SFX.ok();}
+function cont(act,cb,label){act.innerHTML="";const b=mkBtn(label||"Devam ➜","btn primary");b.onclick=()=>{SFX.click();b.disabled=true;cb();};act.append(b);}
+function burstHero(n){const[x,y]=heroScreen();FX.burst(n||40,x,y,.7);}
+
+const TASK={
+ quiz(t,next){const{body,fb,act}=shell("Soru",t.q);body.className="tbody opts";
+  shuffle(t.o.map((x,i)=>({x,ok:i===0}))).forEach(o=>{const b=mkBtn(o.x,"opt");b.onclick=()=>{
+   if(o.ok){b.classList.add("right");body.querySelectorAll(".opt").forEach(z=>z.disabled=true);good();fbk(fb,true,t.e||"Doğru!");cont(act,next);}
+   else{b.classList.add("wrong");b.disabled=true;shake(b);mistake();fbk(fb,false,t.h||"Bu cevap yanlış. Tekrar düşün!");}};body.append(b);});},
+
+ select(t,next){const{body,fb,act}=shell("Seç",t.q);body.className="tbody chips";
+  const items=shuffle([...t.c.map(x=>({x,ok:1})),...t.w.map(x=>({x,ok:0}))]);
+  items.forEach(it=>{it.b=mkBtn(it.x,"chip");it.b.onclick=()=>{SFX.click();it.b.classList.toggle("sel");};body.append(it.b);});
+  const chk=mkBtn("Kontrol Et","btn primary");act.append(chk);
+  chk.onclick=()=>{const sel=items.filter(i=>i.b.classList.contains("sel"));const bad=sel.filter(i=>!i.ok);const miss=items.filter(i=>i.ok&&!i.b.classList.contains("sel")).length;
+   if(!bad.length&&!miss){sel.forEach(i=>i.b.classList.add("right"));items.forEach(i=>i.b.disabled=true);good();fbk(fb,true,t.e);cont(act,next);}
+   else{mistake();bad.forEach(i=>{i.b.classList.remove("sel");i.b.classList.add("wrong");i.b.disabled=true;shake(i.b);});
+    const m=[];if(bad.length)m.push(`${bad.length} yanlış seçim vardı (üstü çizildi).`);if(miss)m.push(`${miss} doğru seçenek daha eksik.`);fbk(fb,false,m.join(" ")+" Tekrar dene!");}};},
+
+ sort2(t,next){const{body,fb,act}=shell("Sınıflandır",t.q);const cols=t.colors||["#c0504a","#2e9a68"];
+  const items=shuffle(t.items);let k=0;
+  body.innerHTML=`<div class="sortcard"></div><div class="sortleft"></div><div class="bins">${t.bins.map((b,i)=>`<button class="bin" data-i="${i}" style="--bc:${cols[i]}"><span class="bt">${b}</span><span class="bl"></span></button>`).join("")}</div>`;
+  const card=body.querySelector(".sortcard"),left=body.querySelector(".sortleft");
+  const show=()=>{card.textContent=items[k][0];card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");left.textContent=`${k+1} / ${items.length} — Doğru kutuya dokun`;};show();
+  body.querySelectorAll(".bin").forEach(bn=>bn.onclick=()=>{if(k>=items.length)return;const i=+bn.dataset.i;const[txt,ans]=items[k];
+   if(i===ans){SFX.step();const c=document.createElement("span");c.className="mini-chip";c.textContent=txt;bn.querySelector(".bl").append(c);fb.className="fb";k++;
+    if(k<items.length)show();else{card.style.display="none";left.style.display="none";good();fbk(fb,true,t.e);cont(act,next);}}
+   else{mistake();shake(card);fbk(fb,false,`“${txt}” → <b>${t.bins[i]}</b> değil. Tekrar düşün!`);}});},
+
+ order(t,next){const{body,fb,act}=shell("Sırala",t.q);
+  const n=t.items.length,slots=Array(n).fill(null),locked=Array(n).fill(false);
+  body.innerHTML=`<ol class="slots">${t.items.map((_,i)=>`<li class="slot"><span class="sn">${i+1}</span><span class="sv"></span></li>`).join("")}</ol><div class="pool"></div>`;
+  const pool=body.querySelector(".pool"),slotEls=[...body.querySelectorAll(".slot")];
+  let poolItems=shuffle(t.items);if(poolItems.every((x,i)=>x===t.items[i]))poolItems.reverse();
+  const chk=mkBtn("Kontrol Et","btn primary");act.append(chk);
+  if(t.show==="telbiye")showTelbiye();
+  const render=()=>{pool.innerHTML="";poolItems.forEach(x=>{const b=mkBtn(x,"chip");b.onclick=()=>{const j=slots.findIndex(v=>v===null);if(j<0)return;SFX.click();slots[j]=x;poolItems=poolItems.filter(y=>y!==x);render();};pool.append(b);});
+   slotEls.forEach((el,i)=>{el.querySelector(".sv").textContent=slots[i]||"";el.classList.toggle("filled",!!slots[i]);el.classList.toggle("lock",locked[i]);});chk.disabled=slots.some(v=>v===null);};
+  slotEls.forEach((el,i)=>el.onclick=()=>{if(locked[i]||!slots[i])return;SFX.click();poolItems.push(slots[i]);slots[i]=null;render();});
+  chk.onclick=async()=>{let wrong=0;slots.forEach((v,i)=>{if(v===t.items[i])locked[i]=true;else wrong++;});
+   if(!wrong){render();chk.remove();good();if(t.fx)await EFX[t.fx]();fbk(fb,true,t.e||"Sıralama doğru!");cont(act,next);}
+   else{mistake();chk.disabled=true;slotEls.forEach((el,i)=>{if(!locked[i])el.classList.add("wrongflash");});render();
+    fbk(fb,false,`${wrong} tanesi yanlış yerde. Yeşil olanlar doğru; diğerlerini yeniden yerleştir.`);
+    setTimeout(()=>{slotEls.forEach(el=>el.classList.remove("wrongflash"));slots.forEach((v,i)=>{if(!locked[i]&&v){poolItems.push(v);slots[i]=null;}});render();},750);}};
+  render();},
+
+ match(t,next){const{body,fb,act}=shell("Eşleştir",t.q);body.className="tbody matcher";
+  body.innerHTML=`<div class="mcol l"></div><div class="mcol r"></div>`;let sel=null,left=t.pairs.length;
+  shuffle(t.pairs).forEach(p=>{const b=mkBtn(p[0],"mt term");b.onclick=()=>{if(b.disabled)return;body.querySelectorAll(".term").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel={b,p};SFX.click();};body.querySelector(".l").append(b);});
+  shuffle(t.pairs).forEach(p=>{const b=mkBtn(p[1],"mt def");b.onclick=()=>{if(b.disabled)return;
+   if(!sel){fbk(fb,false,"Önce soldan bir kavram seç, sonra anlamına dokun.");shake(body.querySelector(".l"));return;}
+   if(sel.p===p){sel.b.classList.remove("sel");sel.b.classList.add("right");b.classList.add("right");sel.b.disabled=b.disabled=true;SFX.step();sel=null;fb.className="fb";
+    if(--left===0){good();fbk(fb,true,t.e||"Bütün kavramları doğru eşleştirdin!");cont(act,next);}}
+   else{mistake();shake(b);fbk(fb,false,`“${sel.p[0]}” bu anlamla eşleşmiyor. Tekrar dene!`);}};body.querySelector(".r").append(b);});},
+
+ tavaf(t,next){const{body,fb,act}=shell("Uygulama",t.q);const svg=$("#scene");const lbl=svg.querySelector(".hacerLbl");if(lbl)lbl.setAttribute("opacity","1");
+  let n=0;const counter=()=>`<div class="counter"><span class="cn">${n}</span><span class="cl">şavt</span></div>`;
+  if(t.auto){body.innerHTML=counter()+`<p class="note" style="text-align:center">${t.note||""}</p>`;
+   (async()=>{await wait(500);for(n=1;n<=7;n++){await tavafLap(t.ms||600);body.querySelector(".cn").textContent=n;SFX.step();}good();burstHero();fbk(fb,true,t.e);cont(act,next);})();return;}
+  const phase2=()=>{body.innerHTML=counter()+`<p class="note">Her basışta Kâbe'nin etrafında bir tur (<b>şavt</b>) dönersin. Tavafı <b>doğru sayıda</b> şavtla bitir!</p><div class="row"><button class="btn primary lap">🔄 Bir şavt dön</button><button class="btn green fin">✅ Tavafı bitir</button></div>`;
+   const lap=body.querySelector(".lap"),fin=body.querySelector(".fin");
+   lap.onclick=async()=>{if(S.busy)return;if(n>=7){mistake();fbk(fb,false,"Dur! Tavaf <b>yedi şavttan</b> oluşur. Fazladan tur atılmaz.");return;}
+    S.busy=true;lap.disabled=fin.disabled=true;fb.className="fb";await tavafLap(t.ms||1100);n++;body.querySelector(".cn").textContent=n;SFX.step();S.busy=false;lap.disabled=fin.disabled=false;};
+   fin.onclick=()=>{if(S.busy)return;if(n<7){mistake();fbk(fb,false,`Tavaf henüz tamamlanmadı; ${n} şavt yaptın. Tavaf kaç şavttır?`);return;}
+    lap.disabled=fin.disabled=true;good();burstHero();bubble("Tavafım tamam!");fbk(fb,true,t.e);cont(act,next);};};
+  if(t.ask){body.innerHTML=`<p class="note">Tavafa başlarken eller kaldırılarak <b>Hacerülesved</b> selamlanır. Bu sırada ne denir?</p><div class="opts"></div>`;const ops=body.querySelector(".opts");
+   shuffle([["Bismillahi Allahüekber!",1],["Lebbeyk Allahümme lebbeyk",0],["Elhamdülillah",0]]).forEach(([x,ok])=>{const b=mkBtn(x,"opt");b.onclick=()=>{
+    if(ok){good();ops.querySelectorAll(".opt").forEach(z=>z.disabled=true);b.classList.add("right");fbk(fb,true,"“En büyük olan Allah'ın adıyla başlarım.” anlamında <b>Bismillahi Allahüekber!</b> denir.");bubble("Bismillahi Allahüekber!");setTimeout(phase2,1500);}
+    else{b.classList.add("wrong");b.disabled=true;shake(b);mistake();fbk(fb,false,"Tavafa başlarken bu söylenmez. Tekrar dene!");}};ops.append(b);});}
+  else phase2();},
+
+ vakfe(t,next){const{body,fb,act}=shell("Uygulama",t.q);const duas=["Rabbimiz! Bize bol sabır ver.","Yolunda ayaklarımızı sabit kıl.","Rabbim! Haccımı kabul eyle."];let n=0;
+  body.innerHTML=`<p class="note">Vakfe, Arafat'ta bir müddet durup beklemektir. Hacılar bu sırada dua eder. Dua ederek <b>güneşin batmasını</b> bekle.</p><div class="row"><button class="btn primary dua">🤲 Dua et</button></div><div class="dots"><i></i><i></i><i></i></div>`;
+  const b=body.querySelector(".dua");b.onclick=async()=>{if(S.busy)return;S.busy=true;b.disabled=true;bubble(duas[n],2600,"dua");SFX.step();n++;
+   body.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i<n));$("#sun").style.transform=`translate(${n*40}px,${n*82}px)`;$("#sunset").style.opacity=n/3;$("#dusk").style.opacity=n*.09;
+   await wait(1400);S.busy=false;if(n<3)b.disabled=false;else{good();toast("Güneş battı. Arafat vakfesi tamam!");fbk(fb,true,t.e);cont(act,next);}};},
+
+ pebbles(t,next){const{body,fb,act}=shell("Uygulama",t.q);let n=0;
+  body.innerHTML=`<p class="note">${t.note}</p><div class="counter"><span class="cn">0</span><span class="cl">/ 7 taş</span></div>`;
+  const svg=$("#scene");svg.querySelectorAll(".peb").forEach(p=>{p.onclick=async()=>{if(n>=7||p.classList.contains("got"))return;p.classList.add("got");n++;SFX.step();body.querySelector(".cn").textContent=n;
+   const{x,y}=p._pos,h=HERO._p;const done=n===7;
+   if(done)svg.querySelectorAll(".peb:not(.got)").forEach(q=>q.classList.add("off"));
+   await tween(480,e=>p.setAttribute("transform",`translate(${(x+(h.x+20-x)*e).toFixed(1)},${(y+(h.y-55-y)*e-70*Math.sin(Math.PI*e)).toFixed(1)}) scale(${(1-.6*e).toFixed(2)})`));p.style.display="none";
+   if(done){good();bubble("7 taşım hazır!");fbk(fb,true,t.e);cont(act,next);}};});},
+
+ throw(t,next){const{body,fb,act}=shell("Uygulama",t.q);let left=7;
+  body.innerHTML=`<p class="note">Elindeki taşları teker teker sütuna at. Her taşla birlikte kötü huylardan uzak durmaya karar ver!</p><div class="counter"><span class="cn">7</span><span class="cl">taş kaldı</span></div><div class="row"><button class="btn primary thr">🪨 Taş at</button></div>`;
+  const svg=$("#scene"),fx=svg.querySelector(".hitfx"),btn=body.querySelector(".thr");
+  btn.onclick=async()=>{if(S.busy||left<=0)return;S.busy=true;btn.disabled=true;SFX.throw();
+   const h=HERO._p,sx=h.x+24*h.sc,sy=h.y-80*h.sc,tx=rnd(562,598),ty=rnd(200,320);
+   const c=document.createElementNS(NS,"circle");c.setAttribute("r","6");c.setAttribute("fill","#8f887c");c.setAttribute("stroke","#5e584e");fx.append(c);
+   await tween(560,e=>{c.setAttribute("cx",(sx+(tx-sx)*e).toFixed(1));c.setAttribute("cy",(sy+(ty-sy)*e-130*Math.sin(Math.PI*e)).toFixed(1));},lin);
+   c.remove();SFX.hit();const pf=document.createElementNS(NS,"g");pf.innerHTML=`<circle class="puff" cx="${tx}" cy="${ty}" r="12" fill="#e9dcc4"/><circle class="puff" cx="${tx+8}" cy="${ty-6}" r="8" fill="#f3ead8"/>`;fx.append(pf);setTimeout(()=>pf.remove(),700);
+   left--;body.querySelector(".cn").textContent=left;S.busy=false;
+   if(left>0)btn.disabled=false;else{good();burstHero(30);bubble("Allahüekber!");fbk(fb,true,t.e);cont(act,next);}};},
+
+ tiras(t,next){const{body,fb,act}=shell("Uygulama",t.q);const male=S.g==="e";
+  body.innerHTML=`<p class="note">${male?"Saçlarını tıraş et (veya kısalt).":"Saçlarının ucundan biraz kısalt."} Böylece ihramdan çıkacaksın.</p><div class="row"><button class="btn primary cut">✂️ ${male?"Saçları tıraş et":"Saçları kısalt"}</button></div>`;
+  const b=body.querySelector(".cut");b.onclick=async()=>{b.disabled=true;const svg=$("#scene");const sc=svg.querySelector(".scis"),sa=sc.querySelector(".sa"),sb=sc.querySelector(".sb");
+   sc.setAttribute("opacity","1");for(let k=0;k<4;k++){SFX.snip();await tween(180,e=>{const a=Math.sin(Math.PI*e)*16;sa.setAttribute("transform",`rotate(${a})`);sb.setAttribute("transform",`rotate(${-a})`);});}
+   sc.setAttribute("opacity","0");burstHero(50);
+   if(male){S.shaved=true;S.outfit="normal";redrawHero();}
+   good();bubble("İhramdan çıktım!");fbk(fb,true,t.e+(male?" Erkekler artık günlük kıyafetlerini giyebilir.":""));cont(act,next);};},
+
+ say(t,next){const{body,fb,act}=shell("Uygulama",t.q);let n=0,at="S",log=[];const NM={S:"Safa",M:"Merve"},DAT={S:"Safa'ya",M:"Merve'ye"},LOC={S:"Safa'dasın",M:"Merve'desin"};
+  body.innerHTML=`<p class="note">Şu an <b>Safa</b> Tepesi'ndesin. Gitmek istediğin tepeye dokun. Her geçiş bir sayılır. Say'ı doğru sayıda geçişle bitir!</p><div class="counter"><span class="cn">0</span><span class="cl">geçiş</span></div>
+   <div class="row"><button class="btn primary gS">⛰️ Safa'ya git</button><button class="btn primary gM">Merve'ye git ⛰️</button></div><div class="row" style="margin-top:10px"><button class="btn green fin">✅ Say'ı bitir</button></div><div class="saylog"></div>`;
+  const go=async d=>{if(S.busy)return;if(d===at){fbk(fb,false,`Zaten ${LOC[d]}. Öbür tepeye git!`);return;}
+   if(n>=7){mistake();fbk(fb,false,"Dur! Say <b>yedi</b> geçişten oluşur ve Merve'de biter.");return;}
+   S.busy=true;fb.className="fb";await walkTo(SAYX[d],456,1.08,1250);n++;
+   log.push(`${n}. ${NM[at]}→${NM[d]} (${d==="M"?"gidiş":"dönüş"})`);at=d;
+   body.querySelector(".cn").textContent=n;body.querySelector(".saylog").innerHTML=log.map(x=>`<span>${x}</span>`).join("");SFX.step();S.busy=false;};
+  body.querySelector(".gS").onclick=()=>go("S");body.querySelector(".gM").onclick=()=>go("M");
+  const svg=$("#scene");svg.querySelector("#safa").onclick=()=>go("S");svg.querySelector("#merve").onclick=()=>go("M");
+  body.querySelector(".fin").onclick=()=>{if(S.busy)return;if(n<7){mistake();fbk(fb,false,`Say henüz bitmedi; ${n} geçiş yaptın. Say kaç geçiştir, nerede biter?`);return;}
+   body.querySelectorAll("button").forEach(x=>x.disabled=true);svg.querySelector("#safa").onclick=svg.querySelector("#merve").onclick=null;good();burstHero();bubble("Say'ım tamam!");fbk(fb,true,t.e);cont(act,next);};}
+};
+const EFX={async ihram(){burstHero(45);await wait(350);if(S.g==="e"){S.outfit="ihram";redrawHero();}bubble("İhrama girdim!");SFX.ok();await wait(900);}};
+function showTelbiye(){const d=document.createElement("div");d.className="arabic-box";
+ d.innerHTML=`<div class="arabic">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</div><div class="arabic-src">Telbiye duası (Buhârî, Müslim)</div>`;$("#overlay").append(d);}
+
+/* ============ SORULAR (ders kitabı 2.1 Hac ve Umre İbadeti) ============ */
+const Q={
+ onem:[
+  {type:"quiz",q:"Arapçada <b>“hac”</b> sözcüğü ne anlama gelir?",o:["Gitmek, yönelmek, ziyaret etmek","Dua etmek, yalvarmak","Kurban kesmek","Sabretmek, beklemek"],e:"Hac sözcüğü “gitmek, yönelmek, ziyaret etmek” anlamlarına gelir."},
+  {type:"quiz",q:"Hac ibadeti nasıl yerine getirilir?",o:["Hem mal hem bedenle","Yalnızca bedenle","Yalnızca malla","Yalnızca dille"],e:"Hac, hem mal hem bedenle yapılan bir ibadettir."},
+  {type:"quiz",q:"Şartlarını taşıyan bir Müslüman'a hac ömründe kaç defa farzdır?",o:["Bir defa","Her yıl","İki defa","Yedi defa"],e:"Ömründe bir defa hacca giden Müslüman, bu farzı yerine getirmiş olur."},
+  {type:"quiz",q:"“… Yolculuğuna gücü yetenlerin haccetmesi, Allah'ın insanlar üzerinde bir hakkıdır…” ayeti neyi bildirir?",o:["Haccın farz olduğunu","Orucun farz olduğunu","Zekâtın farz olduğunu","Kurbanın vacip olduğunu"],e:"Bu ayet haccın farz oluşunu bildirir. <i>(Âl-i İmrân suresi, 97. ayet)</i>"},
+  {type:"quiz",q:"Hac, hangi ayın belirli günlerinde yapılır?",o:["Zilhicce","Ramazan","Muharrem","Şevval"],e:"Hac, Zilhicce'nin 8 (Terviye Günü), 9, 10, 11, 12 ve 13. günlerinde yapılır."},
+  {type:"quiz",q:"Kâbe'yi babası Hz. İbrahim ile birlikte inşa eden peygamber kimdir?",o:["Hz. İsmail","Hz. Musa","Hz. Yusuf","Hz. İsa"],e:"Hz. İbrahim ve oğlu Hz. İsmail, Kâbe'nin temellerini birlikte yükseltmiştir. <i>(Bakara suresi, 127. ayet)</i>"},
+  {type:"quiz",q:"Hz. Peygamber'in müjdesine göre hacca ve umreye gidenler kimin misafirleridir?",o:["Allah'ın (cc)","Mekke halkının","Hac görevlilerinin","Hiç kimsenin"],e:"Hz. Peygamber: “Hacca gidenler ile umreye gidenler, Allah'ın misafirleridir. Allah'a dua ederlerse Allah onların dualarını kabul eder…” buyurmuştur."}
+ ],
+ tavaf:[
+  {type:"quiz",q:"Tavaf, Kâbe'nin etrafında hangi yönde yapılır?",o:["Saat yönünün tersine","Saat yönünde","Önce bir yöne, sonra öbür yöne","Kişi istediği yönde"],e:"Tavaf, Kâbe sol tarafta kalacak şekilde <b>saat yönünün tersine</b> yapılır."},
+  {type:"quiz",q:"Kâbe'nin etrafında bir tur dönmeye ne denir?",o:["Şavt","Say","Vakfe","Telbiye"],e:"Kâbe'nin etrafında bir tur dönmeye <b>şavt</b>, yedi şavta <b>tavaf</b> denir."},
+  {type:"quiz",q:"Tavaf nereden başlar?",o:["Hacerülesved hizasından, onu selamlayarak","Kâbe'nin kapısının önünden","Safa Tepesi'nden","Zemzem kuyusunun başından"],e:"Tavaf, Kâbe'nin güneydoğu köşesindeki <b>Hacerülesved</b> selamlanarak başlar ve yine onunla biter."}
+ ],
+ arafat:[
+  {type:"quiz",q:"Arafat vakfesi hangi gün yapılır?",o:["Zilhicce'nin 9. günü (Arife Günü)","Kurban Bayramı'nın 3. günü","Zilhicce'nin 1. günü","Ramazan'ın son günü"],e:"Zilhicce ayının 9. gününde (Arife Günü) Arafat'ta farz olan vakfe yapılır."},
+  {type:"quiz",q:"Arafat'ta vakfe yapmanın hükmü nedir?",o:["Farz","Vacip","Sünnet","Mübah"],e:"Arafat'ta vakfe yapmak haccın <b>farzlarındandır</b>."},
+  {type:"quiz",q:"Hacı adayları Arafat'ta hangi namazları birleştirerek kılar?",o:["Öğle ile ikindi","Akşam ile yatsı","Sabah ile öğle","İkindi ile akşam"],e:"Arafat'ta öğle namazı vaktinde öğle ile ikindi namazı birleştirilerek kılınır."},
+  {type:"quiz",q:"<b>Vakfe</b> ne demektir?",o:["Belirli bir yerde bir müddet durup beklemek","Kâbe'nin etrafında yedi kez dönmek","İki tepe arasında gidip gelmek","Şeytana taş atmak"],e:"Vakfe; Arife Günü öğle vaktinden Bayram'ın ilk günü sabah namazına kadar Arafat'ta bir müddet beklemektir."}
+ ],
+ muzd:[
+  {type:"quiz",q:"Hacılar Müzdelife'de hangi namazları birleştirerek kılar?",o:["Akşam ile yatsı","Öğle ile ikindi","Sabah ile öğle","İkindi ile akşam"],e:"Müzdelife'de yatsı namazı vaktinde akşam ile yatsı birleştirilerek kılınır."},
+  {type:"quiz",q:"Müzdelife vakfesinin hükmü nedir?",o:["Vacip","Farz","Sünnet","Mekruh"],e:"Müzdelife'de bir süre bekleyip dua etmek haccın <b>vaciplerindendir</b>."},
+  {type:"quiz",q:"Arafat ile Mina arasındaki bölgenin adı nedir?",o:["Müzdelife","Mikat","Safa","Medine"],e:"Arafat ile Mina arasındaki bölgeye <b>Müzdelife</b> denir."}
+ ],
+ seytan:[
+  {type:"quiz",q:"Şeytan taşlama ne zaman ve nerede başlar?",o:["Kurban Bayramı'nın ilk günü, Mina'da","Arife Günü, Arafat'ta","Bayramdan önce, Müzdelife'de","Veda tavafından sonra, Kâbe'de"],e:"Kurban Bayramı'nın ilk günü Mina'da şeytan taşlanır; bayramın diğer günlerinde de devam edilir."},
+  {type:"quiz",q:"“Genç Bir Hacının Günlüğü”ne göre genç hacı, şeytan taşlarken aslında neyi taşladığını hissetmiştir?",o:["Kibir, bencillik, cimrilik gibi kötü huyları","Sadece taştan bir sütunu","Yorgunluğunu ve uykusunu","Ziyaret ettiği şehirleri"],e:"Genç hacı, Allah'a kulluk yolunda engel olan kibir, bencillik ve cimrilik gibi kötü huyları taşladığını düşünmüş ve kendine söz vermiştir."}
+ ],
+ kurban:[
+  {type:"quiz",q:"Hacılar kurbanlarını nerede keser?",o:["Mina'da","Arafat'ta","Safa Tepesi'nde","Müzdelife'de"],e:"Kurban Bayramı'nın birinci günü Mina'da şeytan taşlanır ve <b>kurban kesilir</b>."},
+  {type:"quiz",q:"Kurban Bayramı'nın ilk günü, Zilhicce ayının kaçıncı günüdür?",o:["10. günü","9. günü","8. günü","1. günü"],e:"Arife Günü Zilhicce'nin 9. günüdür; Kurban Bayramı'nın ilk günü ise <b>10. günüdür</b>."},
+  {type:"quiz",q:"<b>Mina</b> nerede bulunur?",o:["Mekke ile Arafat arasında","Medine'nin içinde","Kâbe'nin hemen yanında","Safa ile Merve arasında"],e:"Mina, Mekke ile Arafat arasında bulunan yerdir."}
+ ],
+ kabe:[
+  {type:"quiz",q:"Kâbe, Müslümanlar için neyi sembolize eder?",o:["Birlik ve beraberliği","Zenginliği","Bir şehrin sınırlarını","Yalnızca Arapları"],e:"Kâbe; Mescid-i Haram'ın ortasında, Müslümanların kıblesi olan mabettir ve Müslümanların <b>birlik ve beraberliğini</b> sembolize eder."},
+  {type:"quiz",q:"<b>Hacerülesved</b> nedir?",o:["Kâbe'nin köşesindeki, tavafın başladığı siyah taş","Mina'daki taş sütun","Safa Tepesi'nin diğer adı","Zemzem kuyusunun kapağı"],e:"Hacerülesved, Kâbe'nin güneydoğu köşesindeki yaklaşık 30 cm çapında siyah bir taştır; tavafın başlangıç ve bitiş noktasıdır."},
+  {type:"quiz",q:"Müslümanların namazda yöneldiği kıble neresidir?",o:["Kâbe","Arafat","Mina","Safa Tepesi"],e:"Kâbe, Müslümanların kıblesidir."}
+ ],
+ safa:[
+  {type:"quiz",q:"Oğlu İsmail için su ararken Safa ile Merve arasında koşan kimdir?",o:["Hz. Hacer","Hz. Meryem","Hz. Hatice","Hz. Fatıma"],e:"Hz. Hacer bu iki tepe arasında koşmuş, Allah (cc) da onlara zemzem suyunu vermiştir. Kur'an-ı Kerim'de “Şüphesiz Safa ile Merve, Allah'ın (dininin) nişanelerindendir…” buyrulur. <i>(Bakara suresi, 158. ayet)</i>"},
+  {type:"quiz",q:"Hz. Hacer ve Hz. İsmail'e verilen kaynak suyunun adı nedir?",o:["Zemzem","Kevser","Selsebil","Fırat"],e:"Hz. Hacer'in çabası sonucunda Allah (cc) tarafından onlara <b>zemzem</b> adı verilen kaynak suyu verilmiştir."}
+ ]
+};
+const PAIRS=[["İhram","Hac veya umreye niyet edene bazı davranışların yasak olması"],["Telbiye","“Lebbeyk Allahümme lebbeyk…” diye başlayan dua"],["Şavt","Kâbe'nin etrafında bir tur dönmek"],["Tavaf","Kâbe'nin etrafında yedi şavt dönmek"],["Say","Safa ile Merve arasında yedi defa gidip gelmek"],["Vakfe","Arafat'ta bir müddet durup beklemek"],["Mikat","İhrama girilmesi gereken sınır yerleri"],["Hacerülesved","Tavafın başladığı köşedeki siyah taş"]];
+const YASAK=["Bir çiçeği koparmak","Bir hayvana zarar vermek","Kötü söz söylemek","Biriyle kavga etmek","Tırnak kesmek","Tıraş olmak","Parfüm veya kolonya sürünmek"];
+const SERBEST=["Namaz kılmak","Telbiye okumak, dua etmek","Su içmek","Kur'an-ı Kerim okumak","Yaşlılara yardım etmek"];
+const AHL=["Sabırlı ve kararlı olmayı öğrenmek","Kibir ve bencillik gibi kötü huylardan uzaklaşmak","Duygu ve düşüncelerini kontrol etmek","Günahlarından pişmanlık duyup bağışlanma dilemek","Makam ve mevkinin üstünlük sağlamadığını anlamak"];
+const ILT=["Farklı ülkelerden Müslümanlarla tanışmak","Müslümanlar arasında birlik ve kardeşliği güçlendirmek","Dayanışma duygusunu artırmak","Farklı kültürlerden insanlarla aynı dualarda buluşmak"];
+const FV=[["İhrama girmek",0],["Arafat'ta vakfe yapmak",0],["Kâbe'yi tavaf etmek (ziyaret tavafı)",0],["Müzdelife'de vakfe yapmak",1],["Şeytan taşlamak",1],["Saçları tıraş etmek veya kısaltmak",1],["Say yapmak",1],["Veda tavafı yapmak",1]];
+
+/* ============ DURAKLAR ============ */
+const ST=[
+ {name:"Hazırlık",icon:"🧳",title:"Yolculuğa Hazırlık",sub:"Hac kimlere farzdır? Yola çıkmadan önce öğren.",scene:"home",
+  tasks:()=>[{type:"select",q:"Hac kimlere farzdır? <b>Haccın şartlarını</b> seç. (6 şart var)",c:["Müslüman olmak","Akıllı olmak ve ergenlik çağına girmek","Hür (özgür) olmak","Sağlıklı olmak","Belirli ekonomik güce sahip olmak","Yol güvenliğine sahip olmak"],w:["Hafız olmak","Kırk yaşını doldurmuş olmak","Daha önce umre yapmış olmak","Mekke'ye yakın bir yerde yaşamak"],e:"Harika! Bu altı şartı taşıyan Müslüman'a hac ömründe bir defa farzdır."},...pick(Q.onem,2)]},
+ {name:"İhram",icon:"🤍",title:"İhram",sub:"Mikat sınırına geldin. Şimdi ihrama gir.",scene:"mikat",why:"Hac yolcusu Mekke çevresindeki mikat sınırında ihrama girer.",
+  tasks:()=>[
+   {type:"quiz",q:"Hac ve umre yolcularının Mekke çevresinde <b>ihrama girmek zorunda oldukları yerlere</b> ne denir?",o:["Mikat","Mina","Müzdelife","Arafat"],e:"Bu yerlere <b>mikat</b> denir. Mikat yerlerini Hz. Peygamber belirlemiştir."},
+   {type:"order",q:"İhrama girerken yapılanları <b>doğru sıraya</b> diz.",items:["Gusül abdesti alınır","İhram kıyafeti giyilir","İki rekât ihram namazı kılınır","Niyet edilir","Telbiye okunur"],fx:"ihram",
+    e:(S.g==="e"?"Erkekler dikişsiz, iki parçalı beyaz örtü giyer. ":"Kadınların günlük (örtülü) elbiseleri ihram yerine geçer. ")+"Namazdan sonra “Allah'ım! Hac yapmak istiyorum. Onu bana kolay kıl ve benden kabul eyle.” denilerek niyet edilir, ardından telbiye okunur."},
+   {type:"order",show:"telbiye",q:"Şimdi <b>telbiye</b> zamanı! Telbiyenin bölümlerini doğru sıraya diz.",items:["Lebbeyk Allahümme lebbeyk.","Lebbeyke la şerike leke lebbeyk.","İnne'l-hamde ve'n-ni'mete leke ve'l-mülk.","La şerike lek."],
+    e:"Anlamı: “Buyur Allah'ım, buyur! Buyur, senin hiçbir ortağın yoktur. Buyur, şüphesiz her türlü övgü, nimet, mülk ve hükümranlık sana mahsustur. Senin ortağın yoktur.”"},
+   {type:"sort2",q:"İhramlı biri için hangileri <b>yasaktır</b>, hangileri <b>serbesttir</b>?",bins:["İhramlıya yasak","Serbest"],items:[...pick(YASAK,4).map(x=>[x,0]),...pick(SERBEST,3).map(x=>[x,1])],
+    e:"İhramlı kişi hayvanlara ve bitkilere zarar vermez, kötü söz söylemez, kavga etmez; tırnak kesmez, tıraş olmaz, parfüm ve kolonya kullanmaz."}]},
+ {name:"Kudüm Tavafı",icon:"🕋",title:"Kudüm Tavafı",sub:"Mekke'ye ulaştın! Kâbe'de ilk tavafını yap.",scene:["kaaba",{time:"day",tavaf:true}],why:"Mekke'ye varınca Kâbe'de ilk tavaf (kudüm tavafı) yapılır.",
+  tasks:()=>[...pick(Q.tavaf,1),{type:"tavaf",ask:true,ms:1100,q:"Kâbe'yi tavaf et!",e:"Tebrikler! Yedi şavtı tamamladın. Tavaf Hacerülesved ile başlar ve yine onunla biter."},
+   {type:"quiz",q:"Kudüm tavafı bitti. Şimdi ne yapılır?",o:["İki rekât tavaf namazı kılınır ve dua edilir","Kurban kesilir","Şeytan taşlanır","Saçlar kısaltılır"],e:"Kâbe'de ilk tavaf (kudüm) yapıldıktan sonra iki rekât tavaf namazı kılınır ve dua edilir."}]},
+ {name:"Arafat Vakfesi",icon:"⛰️",title:"Arafat Vakfesi",sub:"Arife Günü… Arafat'tasın.",scene:"arafat",why:"Zilhicce'nin 9. günü (Arife Günü) Arafat'ta farz olan vakfe yapılır.",
+  tasks:()=>[...pick(Q.arafat,2),{type:"vakfe",q:"Arafat'ta vakfe yap!",e:"Arafat vakfesi haccın <b>farzlarındandır</b>. Genç hacının günlüğündeki gibi: vakfe sadece beklemek değil, Rabbimizin huzurunda imanla, bilinçli bir duruştur."}]},
+ {name:"Müzdelife Vakfesi",icon:"🌙",title:"Müzdelife Vakfesi",sub:"Güneş battı. Arafat'tan Müzdelife'ye geldin.",scene:"muzdelife",why:"Arife Günü güneş battıktan sonra Arafat'tan Müzdelife'ye hareket edilir.",
+  tasks:()=>{const q=pick(Q.muzd,2);return[q[0],{type:"pebbles",q:"Şeytan taşlamada kullanılacak taşları topla!",note:"Kurban Bayramı'nın ilk günü Mina'da büyük cemreye (şeytan taşlama yeri) <b>7 taş</b> atılır. Yerdeki parlayan taşlara dokunarak 7 taş topla.",e:"7 taşı topladın! Bayramın ilk günü sabah namazı kılındıktan sonra Müzdelife vakfesi yapılır ve Mina'ya hareket edilir."},q[1]];}},
+ {name:"Şeytan Taşlama",icon:"🪨",title:"Şeytan Taşlama",sub:"Kurban Bayramı'nın ilk günü. Mina'dasın.",scene:["mina",{jam:true}],why:"Kurban Bayramı'nın ilk günü Mina'da şeytan taşlanır.",
+  tasks:()=>[{type:"throw",q:"Şeytan taşla!",e:"Kurban Bayramı'nın ilk günü Mina'da şeytan taşlanır; bayramın diğer günlerinde de taşlamaya devam edilir. Şeytan taşlamak haccın <b>vaciplerindendir</b>."},...pick(Q.seytan,1)]},
+ {name:"Kurban Kesimi",icon:"🐑",title:"Kurban Kesimi",sub:"Mina'da kurban zamanı.",scene:["mina",{sheep:true}],why:"Şeytan taşlandıktan sonra Mina'da kurban kesilir.",
+  tasks:()=>pick(Q.kurban,2)},
+ {name:"Saç Tıraşı",icon:"✂️",title:"Saç Tıraşı",sub:"İhramdan çıkma zamanı.",scene:["mina",{tiras:true}],why:"Saçlar tıraş edilerek veya kısaltılarak ihramdan çıkılır.",
+  tasks:()=>[{type:"quiz",q:"Hacılar <b>ihramdan</b> nasıl çıkar?",o:["Saçlarını tıraş ederek veya kısaltarak","Tırnaklarını keserek","Zemzem içerek","Telbiye okuyarak"],e:"Saçlar tıraş edilerek veya kısaltılarak ihramdan çıkılır. Bu, haccın <b>vaciplerindendir</b>."},
+   {type:"tiras",q:"Saçlarını kısalt, ihramdan çık!",e:"İhramdan çıktın!"}]},
+ {name:"Ziyaret Tavafı",icon:"🕋",title:"Ziyaret Tavafı",sub:"Kâbe'ye dön, farz olan tavafı yap.",scene:["kaaba",{time:"evening",tavaf:true}],why:"Kâbe'ye gidilerek farz olan ziyaret tavafı yapılır.",
+  tasks:()=>[{type:"quiz",q:"Kâbe'ye gidilerek yapılan <b>ziyaret tavafının</b> hükmü nedir?",o:["Farz","Vacip","Sünnet","Mübah"],e:"Kâbe'yi tavaf etmek haccın <b>farzlarındandır</b>; bu farz ziyaret tavafı ile yerine getirilir."},
+   {type:"tavaf",ms:750,q:"Ziyaret tavafını yap!",e:"Ziyaret tavafı tamam! Ardından orada tavaf namazı kılınır."},...pick(Q.kabe,1)]},
+ {name:"Say",icon:"🏃",title:"Say",sub:"Safa ile Merve Tepeleri arasındasın.",scene:"say",why:"Safa ve Merve Tepeleri arasında say yapılır.",
+  tasks:()=>[{type:"quiz",q:"Say nerede başlar, nerede biter?",o:["Safa'da başlar, Merve'de biter","Merve'de başlar, Safa'da biter","Kâbe'de başlar, Mina'da biter","Arafat'ta başlar, Müzdelife'de biter"],e:"Safa'da başlanan say, Merve'de bitirilir."},
+   {type:"say",q:"Say'ı yap!",e:"Safa'dan başlayıp Merve'de bitirdin: <b>4 gidiş, 3 dönüş, toplam 7</b>. Say haccın vaciplerindendir."},...pick(Q.safa,1)]},
+ {name:"Veda Tavafı",icon:"👋",title:"Veda Tavafı",sub:"Mekke'den ayrılmadan önceki son görev.",scene:["kaaba",{time:"night",tavaf:true}],why:"Mekke'den ayrılmadan önce vacip olan veda tavafı yapılır.",
+  tasks:()=>[{type:"quiz",q:"Veda tavafı ne zaman yapılır?",o:["Mekke'den ayrılmadan önce","Mekke'ye ilk varınca","Arafat'a çıkmadan önce","İhrama girmeden önce"],e:"Mekke'den ayrılmadan önce <b>vacip</b> olan veda tavafı yapılır ve tavaf namazı kılınır."},
+   {type:"tavaf",auto:true,ms:560,q:"Veda tavafı",note:"Kâbe'ye veda ediyorsun…",e:"Veda tavafını tamamladın. Hac yolculuğunun bütün duraklarını bitirdin!"}]},
+ {name:"Hac Belgesi",icon:"📜",title:"Hac Belgesi Sınavı",sub:"Son adım! Bildiklerini göster, hacı ol.",scene:["kaaba",{time:"night",final:true}],
+  tasks:()=>[
+   {type:"order",q:"Haccın yapılışını baştan sona <b>doğru sıraya</b> diz.",items:[1,2,3,4,5,6,7,8,9,10].map(i=>ST[i].name),e:"Mükemmel! Haccın yapılış sırasını biliyorsun."},
+   {type:"sort2",q:"Hangileri haccın <b>farzı</b>, hangileri <b>vacibi</b>?",bins:["Farz","Vacip"],colors:["#b5651d","#2f6fa6"],items:FV,e:"Haccın farzları: ihrama girmek, Arafat'ta vakfe yapmak ve Kâbe'yi tavaf etmek. Vacipleri: Müzdelife vakfesi, şeytan taşlamak, saçları tıraş etmek veya kısaltmak, say ve veda tavafı."},
+   {type:"match",q:"Kavramları anlamlarıyla eşleştir: önce soldan kavramı, sonra sağdan anlamını seç.",pairs:pick(PAIRS,4)},
+   {type:"sort2",q:"Hac ve umre ibadetinin kazandırdıklarını doğru gruba yerleştir.",bins:["İnsanın ahlaki gelişimine katkı","Müslümanların iletişim ve etkileşimine katkı"],colors:["#7b5ea7","#2f86a6"],items:[...pick(AHL,3).map(x=>[x,0]),...pick(ILT,3).map(x=>[x,1])],
+    e:"Hac; sabır, kararlılık ve teslimiyet kazandırır, kalbi temizler. Dünyanın farklı bölgelerinden Müslümanları bir araya getirerek birlik, kardeşlik ve dayanışmayı güçlendirir."}]}
+];
+
+/* ============ AKIŞ ============ */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));stopLoops();if(id==="intro")startIntro();if(id==="pick")renderPick();}
+function progress(){$("#prog").innerHTML=ST.map((s,i)=>`<span class="pill${S.done.has(i)?" done":""}${i===S.st?" cur":""}" title="${s.name}">${i===0?"H":i===11?"📜":i}</span>`).join("");}
+function header(){const i=S.st;$("#stBadge").textContent=i===0?"BAŞLANGIÇ":i===11?"FİNAL":"DURAK "+i;$("#stTitle").textContent=ST[i].title;$("#stSub").textContent=ST[i].sub;}
+function startStation(i){S.st=i;S.busy=false;stopLoops();HERO=null;$("#overlay").innerHTML="";const sc=ST[i].scene;const[name,opt]=Array.isArray(sc)?sc:[sc,{}];SCENES[name]($("#scene"),opt);header();progress();S.tasks=ST[i].tasks();S.ti=0;runTask();}
+function runTask(){if(S.ti>=S.tasks.length)return stationDone();const t=S.tasks[S.ti];TASK[t.type](t,()=>{S.ti++;runTask();});}
+function stationDone(){S.done.add(S.st);progress();if(S.st===11)return finish();burstHero(60);askNext();}
+async function goStation(i){if(i>=1&&i<=10)await mapTravel(S.st,i);startStation(i);}
+function askNext(){const cur=S.st,nx=cur+1;
+ if(nx===11){const{body,act}=shell("Tebrikler",`Hac yolculuğunun bütün duraklarını tamamladın! Şimdi <b>Hac Belgesi Sınavı</b> zamanı.`);body.innerHTML=`<p class="note">Bütün soruları doğru cevaplarsan <b>hacı olacaksın!</b></p>`;cont(act,()=>startStation(11),"Sınava geç 📜");return;}
+ const{body,fb,act}=shell("Sıradaki durak",`<b>${ST[cur].title}</b> tamamlandı! Haccın yapılış sırasına göre <b>sıradaki durak</b> hangisi?`);body.className="tbody opts";
+ const others=[1,2,3,4,5,6,7,8,9,10].filter(i=>i!==nx&&i!==cur);
+ shuffle([nx,...pick(others,2)]).forEach(i=>{const b=mkBtn(`<span class="ni">${ST[i].icon}</span><span>${ST[i].name}</span>`,"opt nextopt");b.onclick=()=>{
+  if(i===nx){b.classList.add("right");body.querySelectorAll(".opt").forEach(z=>z.disabled=true);good();fbk(fb,true,`Sıradaki durak: <b>${ST[i].name}</b>. ${ST[i].why||""}`);cont(act,()=>goStation(nx),"Yola devam ➜");}
+  else{b.classList.add("wrong");b.disabled=true;shake(b);mistake();fbk(fb,false,`${ST[i].name} şimdi değil. Haccın yapılış sırasını düşün!`);}};body.append(b);});}
+
+function finish(){stopLoops();const s=S.stu;const stars=S.hata===0?3:S.hata<=3?2:1;const prev=DB.res[s.no];
+ if(!prev||stars>prev.stars||(stars===prev.stars&&S.hata<prev.hata))DB.res[s.no]={stars,hata:S.hata,date:new Date().toISOString()};saveDB();
+ $("#certName").textContent=`Tebrikler ${s.ad}!`;
+ $("#certStars").innerHTML=[0,1,2].map(i=>`<span class="${i<stars?"":"off"}">★</span>`).join("");
+ $("#certInfo").textContent=`Yanlış sayısı: ${S.hata} • ${new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})} • Din Kültürü 7. sınıf`;
+ const o={g:S.g,outfit:S.g==="e"?"ihram":"normal",shaved:false,i:s.i};
+ $("#certArt").innerHTML=`<svg viewBox="170 110 460 300">${starsSVG(30,180)}<ellipse cx="400" cy="300" rx="260" ry="120" fill="#ffe9a8" opacity=".12"/><ellipse cx="420" cy="345" rx="230" ry="50" fill="#e9e4d8"/>${kaaba()}<g transform="translate(555,398) scale(1.3)">${avatar(o)}</g></svg>`;
+ document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id==="cert"));
+ SFX.fanfare();FX.rain(240);setTimeout(()=>FX.burst(140,innerWidth/2,innerHeight/2,1.3),500);}
+
+/* ============ GİRİŞ & SEÇİM ============ */
+function startIntro(){kaabaScene($("#introSvg"),{time:"night",crowd:90,walkers:[{g:"e",outfit:"ihram",i:0},{g:"k",i:2}]});
+ const n=Object.keys(DB.res).length;$("#introStat").textContent=n?`Şu ana kadar ${n} / ${STUDENTS.length} öğrenci hacı oldu.`:"";}
+function renderPick(){const g=$("#grid");g.innerHTML="";
+ STUDENTS.forEach(s=>{const r=DB.res[s.no],gg=genderOf(s);
+  const b=mkBtn(`${miniSVG({g:gg,outfit:r&&gg==="e"?"ihram":"normal",i:s.i},"av")}<span class="nm"><b>${s.no}</b>${s.ad}</span>${r?`<span class="badge">Hacı ${"★".repeat(r.stars)}</span>`:""}`,"scard"+(r?" done":""));
+  b.onclick=()=>openReady(s);g.append(b);});
+ const n=Object.keys(DB.res).length;$("#pickStat").textContent=`Hacılar panosu: ${n} / ${STUDENTS.length}`;}
+let READY=null;
+function openReady(s){SFX.init();SFX.click();READY={s,g:genderOf(s)};const m=$("#ready");m.querySelector(".rname").textContent=s.ad;drawReady();m.classList.add("on");}
+function drawReady(){const m=$("#ready"),{s,g}=READY;m.querySelector(".rav").innerHTML=miniSVG({g,outfit:g==="e"?"ihram":"normal",i:s.i});m.querySelectorAll(".gbtn").forEach(b=>b.classList.toggle("on",b.dataset.g===g));}
+document.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>{READY.g=b.dataset.g;DB.g[READY.s.no]=READY.g;saveDB();SFX.click();drawReady();});
+$("#readyNo").onclick=()=>$("#ready").classList.remove("on");
+$("#readyGo").onclick=()=>{$("#ready").classList.remove("on");startGame(READY.s,READY.g);};
+function startGame(s,g){Object.assign(S,{stu:s,g,outfit:"normal",shaved:false,hata:0,st:0,ti:0,done:new Set(),busy:false});
+ $("#hata").textContent="0";$("#whoName").textContent=s.ad;$("#whoAv").innerHTML=miniSVG({g,outfit:g==="e"?"ihram":"normal",i:s.i});
+ document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id==="game"));stopLoops();SFX.ok();startStation(0);}
+
+$("#startBtn").onclick=()=>{SFX.init();SFX.click();show("pick");};
+$("#backIntro").onclick=()=>show("intro");
+$("#resetBtn").onclick=()=>{sor("Hacılar panosundaki bütün sonuçlar silinsin mi?",()=>{DB.res={};saveDB();renderPick();});};
+$("#exitBtn").onclick=()=>{sor("Oyundan çıkılsın mı? Bu yolculuktaki ilerleme kaydedilmez.",()=>show("pick"));};
+$("#nextStu").onclick=()=>show("pick");
+$("#printBtn").onclick=()=>window.print();
+$("#muteBtn").onclick=()=>{SFX.muted=!SFX.muted;$("#muteBtn").textContent=SFX.muted?"🔇":"🔊";};
+
+(function initStars(){const c=$("#stars");let h="";for(let i=0;i<110;i++){const s=rnd(1,2.6);h+=`<i class="star" style="left:${rnd(0,100)}%;top:${rnd(0,100)}%;width:${s}px;height:${s}px;animation-delay:${rnd(0,3)}s"></i>`;}c.innerHTML=h;})();
+FX.init();startIntro();
+</script>
+</body>
+</html>

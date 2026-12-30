@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Namaz Yolculuğu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Amiri:wght@400;700&display=swap">
+<style>
+/* Akıllı tahta için büyük yazılı, takım tabanlı sınıf oyunu. İnternet yoksa sistem yazı tipleriyle çalışır. */
+:root{
+  --ink:#1c2733; --muted:#5d6b7a; --gold:#e8a92c; --gold-d:#b57c12; --cream:#fffdf7; --line:#ebe3d2;
+  --ok:#1e9e5a; --okbg:#dcf5e6; --bad:#d9443f; --badbg:#fde4e2;
+  --bg1:#0e3b5c; --bg2:#13756f;
+  --f:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+  --ar:'Amiri Quran','Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;font-family:var(--f);color:var(--ink);background:#0e3b5c linear-gradient(165deg,var(--bg1),var(--bg2)) fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='white' stroke-opacity='.07' stroke-width='1.5'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3Ccircle cx='45' cy='45' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+body.t-sabah{--bg1:#2f4a7a;--bg2:#e69477}
+body.t-ogle{--bg1:#1667b0;--bg2:#5bbbe8}
+body.t-ikindi{--bg1:#a9581a;--bg2:#e7b24c}
+body.t-aksam{--bg1:#472866;--bg2:#d65f48}
+body.t-yatsi{--bg1:#081130;--bg2:#24397a}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* Üst çubuk */
+#top{display:flex;align-items:center;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:rgba(0,0,0,.28);backdrop-filter:blur(6px);color:#fff;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::after{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:25;background:#0b2238}
+.logo{font-weight:900;font-size:22px;white-space:nowrap;cursor:pointer;user-select:none}
+.scores{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px 5px 5px;font-weight:800;font-size:18px;border:3px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.chip .dot{width:32px;height:32px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:17px}
+.chip .pt{font-variant-numeric:tabular-nums;font-size:23px;color:var(--c);min-width:2ch;text-align:right}
+.chip.turn{border-color:var(--gold);box-shadow:0 0 0 4px rgba(232,169,44,.5);transform:scale(1.07)}
+.chip.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.22)}}
+.tools{display:flex;gap:6px;align-items:center}
+.tools button{font:800 16px var(--f);color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:10px;height:42px;min-width:42px;padding:0 10px;cursor:pointer}
+.tools button:hover{background:rgba(255,255,255,.28)}
+
+#main{flex:1;width:100%;max-width:1260px;margin:0 auto;padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--cream);border-radius:26px;box-shadow:0 14px 44px rgba(0,0,0,.28);padding:clamp(18px,3vw,34px)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+h1,h2{margin:0}
+
+.btn{font:900 20px var(--f);border:0;border-radius:16px;padding:14px 26px;background:var(--gold);color:#2b1c00;cursor:pointer;box-shadow:0 5px 0 var(--gold-d);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold-d)}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+.btn.big{font-size:24px;padding:16px 34px}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.btn.ghost.dark{background:#efe8da;color:var(--ink)}
+.linkbtn{font:700 17px var(--f);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:14px}
+
+/* Başlangıç */
+.hero{text-align:center;color:#fff;margin:10px 0 22px}
+.hero-ic{font-size:72px;line-height:1}
+.hero h1{font-size:clamp(40px,6vw,68px);font-weight:900;letter-spacing:.5px;text-shadow:0 4px 18px rgba(0,0,0,.3)}
+.hero .sub{font-size:clamp(17px,2vw,22px);opacity:.92;margin:6px 0 0;font-weight:700}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;font-size:19px}
+.setup h2{font-size:28px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px;font-weight:800;margin-bottom:18px}
+.nbtn{font:900 22px var(--f);width:54px;height:54px;border-radius:14px;border:3px solid var(--line);background:#fff;cursor:pointer}
+.nbtn.on{background:var(--gold);border-color:var(--gold-d)}
+.tnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}
+.tnames label{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--c);border-radius:16px;padding:8px 12px}
+.tnames .dot{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:20px;flex:none}
+.tnames input{font:800 21px var(--f);border:0;outline:0;width:100%;background:transparent;color:var(--ink)}
+
+/* Harita */
+.maphead{text-align:center;color:#fff;margin-bottom:22px}
+.maphead h1{font-size:clamp(32px,4.5vw,50px);font-weight:900}
+.maphead p{font-size:20px;margin:6px 0 0;opacity:.92;font-weight:700}
+.stations{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative}
+.station{font-family:var(--f);text-align:left;border:0;padding:0;border-radius:22px;overflow:hidden;background:var(--cream);cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;transition:transform .15s}
+.station:hover{transform:translateY(-4px)}
+.station .sky{height:120px;display:grid;place-items:center;font-size:58px;position:relative}
+.st-sabah .sky{background:linear-gradient(#3a5a92,#f0a07e)}
+.st-ogle .sky{background:linear-gradient(#1b78c8,#8fd3f4)}
+.st-ikindi .sky{background:linear-gradient(#c06a22,#f2c66b)}
+.st-aksam .sky{background:linear-gradient(#4f2c70,#e2694e)}
+.st-yatsi .sky{background:linear-gradient(#060d26,#2b4288)}
+.sinfo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.snum{font-size:15px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stitle{font-size:23px;font-weight:900;line-height:1.15}
+.smeta{font-size:16px;color:var(--muted);font-weight:700}
+.sstat{margin-top:auto;padding-top:8px;font-weight:900;font-size:18px;color:var(--gold-d)}
+.station.done .sstat{color:var(--ok)}
+.station.done .sky::after{content:"✓";position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;background:var(--ok);color:#fff;font-size:24px;display:grid;place-items:center;font-weight:900}
+.mapfoot{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:22px}
+.tip{color:#fff;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 16px;font-size:17px;flex:1;min-width:280px}
+
+/* Tur girişi */
+.intro{max-width:880px;margin:0 auto;text-align:center}
+.ibig{font-size:80px;line-height:1}
+.ikick{font-weight:900;color:var(--gold-d);text-transform:uppercase;letter-spacing:1px;font-size:18px;margin-top:6px}
+.intro h1{font-size:clamp(34px,4.5vw,52px);font-weight:900;margin:4px 0 14px}
+.rules{text-align:left;font-size:21px;line-height:1.5;margin:0 auto 18px;max-width:700px;padding-left:28px}
+.rules li{margin:6px 0}
+.verse{margin:12px auto 22px;max-width:720px;font-size:21px;font-style:italic;background:#f6efdf;border-left:6px solid var(--gold);border-radius:12px;padding:14px 18px;text-align:left}
+.verse cite{display:block;font-style:normal;font-size:16px;color:var(--muted);margin-top:6px;font-weight:700}
+.verse.light{background:rgba(255,255,255,.14);color:#fff}
+.verse.light cite{color:#ffe7b0}
+.ibtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+
+/* Soru ekranları */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill{background:rgba(0,0,0,.28);color:#fff;font-weight:900;font-size:19px;border-radius:999px;padding:8px 18px}
+.pill.soft{background:rgba(255,255,255,.22)}
+.turnb{margin-left:auto;background:#fff;border:4px solid var(--c);border-radius:999px;padding:6px 18px;font-size:21px;font-weight:800;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.turnb b{color:var(--c)}
+.qtext{font-size:clamp(26px,3.1vw,40px);font-weight:900;line-height:1.3;margin-bottom:22px}
+.qtext.center{text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{font:800 clamp(20px,2.3vw,28px) var(--f);text-align:left;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;border:3px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);transition:background .2s,border-color .2s}
+.opt:hover:not([disabled]){border-color:var(--gold)}
+.opt .let{flex:none;width:46px;height:46px;border-radius:12px;background:#efe8da;display:grid;place-items:center;font-weight:900}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok .let{background:var(--ok);color:#fff}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.bad .let{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.opt[disabled]{cursor:default}
+.fb{margin-top:18px;font-size:24px;font-weight:900;padding:12px 18px;border-radius:14px;background:#f1ece1}
+.fb.ok{background:var(--okbg);color:#11683b}
+.fb.bad{background:var(--badbg);color:#a12a25}
+.expl{margin-top:14px;font-size:20px;line-height:1.45;background:#eef5fb;border-left:6px solid #2e86de;border-radius:12px;padding:12px 16px}
+.expl b{color:#1d5d9c}
+.awardrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;font-weight:800;font-size:19px}
+.abtn{font:800 19px var(--f);border:3px solid var(--c);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
+.abtn:hover{background:var(--c);color:#fff}
+.abtn.given,.abtn[disabled]{background:var(--c);color:#fff;opacity:.85;cursor:default}
+.abtn.none{--c:#8a94a0}
+.abtn.turnb2{box-shadow:0 0 0 4px rgba(232,169,44,.55)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+
+/* Doğru / Yanlış */
+.dyhint{text-align:center;font-size:30px;font-weight:900;color:var(--muted);margin:4px 0 18px}
+.stamp{display:block;width:max-content;margin:0 auto;font-size:clamp(40px,6vw,64px);font-weight:900;padding:6px 30px;border-radius:18px;border:6px solid;transform:rotate(-3deg);animation:pop .35s}
+.stamp.ok{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+.stamp.bad{color:var(--bad);border-color:var(--bad);background:var(--badbg)}
+@keyframes pop{0%{transform:scale(.4) rotate(-3deg);opacity:0}70%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1) rotate(-3deg)}}
+
+/* Sıralama */
+.sgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+.slots,.pool{display:flex;flex-direction:column;gap:8px}
+.pool{background:#f3eddf;border-radius:18px;padding:12px;min-height:80px}
+.pool-h,.slots-h{font-weight:900;color:var(--muted);font-size:16px;text-transform:uppercase;letter-spacing:.5px}
+.slot{display:flex;align-items:center;gap:12px;min-height:58px;border:3px dashed #d6ccb7;border-radius:14px;padding:6px 12px;font-size:20px;font-weight:800;background:#fff}
+.slot.filled{border-style:solid;border-color:#c9bda3;cursor:pointer}
+.slot.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+.slot.bad{border-color:var(--bad);background:var(--badbg);cursor:default}
+.sn{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px}
+.ph{color:#c2b7a0}
+.pitem{font:800 20px var(--f);text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.pitem:hover{border-color:var(--gold)}
+.ar{font-family:var(--ar);direction:rtl;font-size:34px;line-height:1.7;display:block;font-weight:400}
+.mealsm{display:block;font-size:17px;color:var(--muted);font-weight:700}
+.xtra{color:var(--ok);font-style:normal;font-weight:900}
+.result{margin-top:18px;font-size:24px;font-weight:900;padding:12px 18px;border-radius:14px;background:#f1ece1;text-align:center}
+.result.ok{background:var(--okbg);color:#11683b}
+.correctlist{margin-top:12px;background:#eef5fb;border-radius:14px;padding:12px 18px;font-size:19px}
+.correctlist ol{margin:6px 0 0;padding-left:28px}
+.correctlist li{margin:3px 0;font-weight:700}
+.correctlist .ar{font-size:26px;display:inline}
+.gapbtns{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+
+/* Eşleştirme */
+.match{display:grid;grid-template-columns:.8fr 1.2fr;gap:14px 28px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mitem{font:800 clamp(17px,1.7vw,21px) var(--f);text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:10px;min-height:62px;line-height:1.3}
+.mitem.left{font-size:clamp(19px,2vw,24px);font-weight:900}
+.mitem:hover:not([disabled]){border-color:var(--gold)}
+.mitem.sel{border-color:var(--gold);background:#fff4d9;box-shadow:0 0 0 4px rgba(232,169,44,.45)}
+.mitem.matched{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 14%,#fff);cursor:default}
+.mitem.wrong{border-color:var(--bad);background:var(--badbg);animation:shake .4s}
+.mno{flex:none;width:32px;height:32px;border-radius:50%;background:var(--mc);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:900}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.hintline{margin-top:16px;text-align:center;font-size:18px;font-weight:700;color:var(--muted)}
+
+/* Final tahtası */
+.board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:10px}
+.bh{background:rgba(255,255,255,.95);border-radius:16px;padding:12px 8px;text-align:center;font-weight:900;font-size:clamp(15px,1.6vw,20px);line-height:1.25;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bh .bi{font-size:30px}
+.bc{font:900 clamp(30px,4vw,50px) var(--f);height:clamp(78px,11vh,110px);border-radius:16px;border:0;cursor:pointer;color:#ffd36b;background:linear-gradient(160deg,#1f3a85,#122457);box-shadow:inset 0 0 0 3px rgba(255,211,107,.35),0 6px 16px rgba(0,0,0,.3);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.bc:hover{filter:brightness(1.2)}
+.bc.used{background:color-mix(in srgb,var(--c) 30%,#0b1533);color:#fff;cursor:default;font-size:34px;box-shadow:none;display:grid;place-items:center;opacity:.75}
+.modal{position:fixed;inset:0;background:rgba(5,10,30,.72);display:grid;place-items:center;z-index:50;padding:16px}
+.mcard{background:var(--cream);border-radius:26px;max-width:960px;width:100%;padding:clamp(20px,3vw,36px);box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:94vh;overflow:auto;animation:pop2 .3s}
+@keyframes pop2{from{transform:scale(.85);opacity:0}}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:21px;color:var(--muted);margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.mhead .pts{background:var(--gold);color:#2b1c00;border-radius:999px;padding:6px 16px;font-size:22px}
+.mq{font-size:clamp(26px,3.2vw,40px);font-weight:900;line-height:1.3;margin-bottom:18px}
+.mans{font-size:clamp(20px,2.2vw,26px);line-height:1.45;background:var(--okbg);border-left:8px solid var(--ok);border-radius:14px;padding:14px 18px;font-weight:700;margin-bottom:14px}
+.mans .ar{font-size:32px;color:var(--ink)}
+.mans cite{display:block;font-size:16px;color:var(--muted);font-style:normal;margin-top:6px}
+.bonus{text-align:center;font-size:clamp(30px,4vw,46px);font-weight:900;color:#c98a00;animation:pulse 1s infinite;margin-bottom:6px}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.mbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* Sonuç */
+.standings{display:flex;flex-direction:column;gap:10px;margin:10px auto 20px;max-width:720px;text-align:left}
+.srow{display:grid;grid-template-columns:40px 190px 1fr 70px;gap:10px;align-items:center;font-weight:900;font-size:21px}
+.sbar{height:30px;border-radius:999px;background:#eee6d6;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--c);border-radius:999px;transition:width 1s}
+.endwrap{text-align:center;color:#fff}
+.endh{font-size:clamp(38px,5.5vw,64px);font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:16px;margin:28px 0 18px}
+.pod{width:min(220px,30vw);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pmed{font-size:54px;line-height:1}
+.pname{font-size:clamp(18px,2.2vw,26px);font-weight:900}
+.pscore{font-size:clamp(28px,3.5vw,42px);font-weight:900;color:#ffd36b}
+.pblock{width:100%;background:var(--c);border-radius:16px 16px 0 0;display:grid;place-items:center;font-size:56px;font-weight:900;box-shadow:inset 0 -10px 0 rgba(0,0,0,.15)}
+.r1 .pblock{height:200px}.r2 .pblock{height:145px}.r3 .pblock{height:105px}
+.rest{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.rest span{background:rgba(255,255,255,.15);border:3px solid var(--c);border-radius:999px;padding:6px 16px;font-weight:800;font-size:19px}
+
+/* Küçük parçalar */
+.pop{position:absolute;z-index:60;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.35);padding:12px;width:240px}
+.pophead{font-weight:900;font-size:18px;margin-bottom:8px}
+.poprow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.poprow button,.popturn{font:900 17px var(--f);border:0;border-radius:10px;padding:10px 0;background:#efe8da;cursor:pointer;color:var(--ink)}
+.popturn{width:100%;background:var(--gold)}
+.float{position:fixed;z-index:70;font-weight:900;font-size:34px;color:#ffd36b;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;animation:floatup 1.2s forwards}
+.float.neg{color:#ff8a80}
+@keyframes floatup{to{transform:translateY(-70px);opacity:0}}
+#ftimer{position:fixed;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;width:130px;height:130px;border-radius:50%;background:#fff;border:8px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+#ftimer span{font-size:52px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#ftimer small{font-size:12px;font-weight:800;color:var(--muted)}
+#ftimer.warn{border-color:var(--bad);animation:pulse .5s infinite}
+#ftimer.warn span{color:var(--bad)}
+#toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:80;background:#1c2733;color:#fff;font-weight:900;font-size:22px;padding:12px 24px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.help h2{font-size:30px;margin-bottom:8px}
+.help h3{font-size:21px;margin:16px 0 4px;color:var(--gold-d)}
+.help p,.help li{font-size:18px;line-height:1.5}
+.help ul{margin:4px 0;padding-left:24px}
+.askq{font-size:clamp(22px,2.6vw,30px);font-weight:900;text-align:center;margin:6px 0 22px;line-height:1.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+@media (max-width:980px){
+  .stations{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .sgrid,.match{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .srow{grid-template-columns:32px 1fr 1fr 56px;font-size:17px}
+  .turnb{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="logo" onclick="goMap()" title="Haritaya dön">🕌 Namaz Yolculuğu</div>
+    <div id="scores" class="scores"></div>
+    <div class="tools">
+      <button onclick="startTimer(30)" title="30 saniye sayaç">⏱ 30</button>
+      <button onclick="startTimer(60)" title="60 saniye sayaç">⏱ 60</button>
+      <button id="muteBtn" onclick="toggleMute()" title="Ses aç/kapat">🔊</button>
+      <button onclick="toggleFS()" title="Tam ekran">⛶</button>
+      <button onclick="showHelp()" title="Öğretmen rehberi">❔</button>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="pop" class="pop" hidden></div>
+<div id="ftimer" hidden onclick="stopTimer()"><span id="ftv">30</span><small>dokun: durdur</small></div>
+<div id="toast" hidden></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   İÇERİK — 5. Sınıf Din Kültürü ve Ahlak Bilgisi, 2. Ünite: Namaz
+   Sorular ders kitabına göre buradan kolayca değiştirilebilir.
+   ===================================================================== */
+
+// SABAH — Çoktan seçmeli. o[0] her zaman doğru cevaptır (ekranda karıştırılır).
+const MC = [
+  {q:"“Namaz” kelimesinin Arapçadaki karşılığı hangisidir?", o:["Salât","Savm","Zekât","Hac"], e:"Namazın Arapçası <b>salât</b>tır; dua etmek, yönelmek anlamına gelir."},
+  {q:"Aşağıdakilerden hangisi İslam’ın beş şartından biri <u>değildir</u>?", o:["Kurban kesmek","Namaz kılmak","Oruç tutmak","Zekât vermek"], e:"İslam’ın şartları: Kelime-i şehadet getirmek, <b>namaz kılmak</b>, oruç tutmak, zekât vermek, hacca gitmek."},
+  {q:"Beş vakit namaz hangi olay sırasında farz kılınmıştır?", o:["Miraç","Hicret","Bedir Savaşı","Mekke’nin Fethi"], e:"Beş vakit namaz, Peygamberimizin <b>Miraç</b> yolculuğunda farz kılınmıştır."},
+  {q:"Namaz kimlere farzdır?", o:["Akıllı ve ergenlik çağına girmiş her Müslümana","Sadece yetişkin erkeklere","Sadece camiye gidebilenlere","Yalnızca hacca gitmiş olanlara"], e:"Namaz; akıllı ve ergenlik çağına (bulûğ) ulaşmış kadın-erkek her Müslümana farzdır."},
+  {q:"Günde kaç vakit namaz kılmak farzdır?", o:["5","3","4","6"], e:"Sabah, öğle, ikindi, akşam ve yatsı: <b>beş vakit</b>."},
+  {q:"Namaz kılarken Kâbe’nin bulunduğu yöne döneriz. Bu yöne ne ad verilir?", o:["Kıble","Mihrap","Minber","Mahfil"], e:"Namazda yönelinen Kâbe’nin yönüne <b>kıble</b> denir."},
+  {q:"Aşağıdakilerden hangisi abdestin farzlarından biri <u>değildir</u>?", o:["Ağza su vermek","Yüzü yıkamak","Başın dörtte birini meshetmek","Ayakları topuklarla birlikte yıkamak"], e:"Ağza su vermek abdestte <b>sünnettir</b>; gusülde ise farzdır."},
+  {q:"Gusül abdestinin farzları kaç tanedir?", o:["3","2","4","6"], e:"Gusülün farzları: ağza su vermek, buruna su vermek, bütün vücudu yıkamak."},
+  {q:"Su bulunamadığında ya da kullanılamadığında, temiz toprakla yapılan ve abdestin yerini tutan temizliğe ne denir?", o:["Teyemmüm","Gusül","Mesh","İstinca"], e:"Su yokken veya hastalık gibi nedenlerle su kullanılamıyorsa <b>teyemmüm</b> yapılır."},
+  {q:"Hangisi namazın <b>içindeki</b> farzlardan (rükünlerden) biridir?", o:["Rükû","Kıbleye yönelmek","Abdest almak","Vaktin girmesi"], e:"Namazın içindeki farzlar: iftitah tekbiri, kıyam, kıraat, <b>rükû</b>, secde, ka‘de-i ahîre."},
+  {q:"Hangisi namazın <b>dışındaki</b> farzlardan (şartlarından) biridir?", o:["Setr-i avret (örtünmek)","Secde","Kıraat","Kıyam"], e:"Namazın dışındaki farzlar: hadesten taharet, necasetten taharet, <b>setr-i avret</b>, istikbal-i kıble, vakit, niyet."},
+  {q:"Namaza başlarken “Allahu ekber” diyerek alınan tekbirin adı nedir?", o:["İftitah tekbiri","Teşrik tekbiri","Kamet","Tesbih"], e:"Namaza başlama tekbirine <b>iftitah tekbiri</b> denir."},
+  {q:"Namazda ayakta iken Kur’an’dan sure veya ayet okumaya ne denir?", o:["Kıraat","Kıyam","Kunut","Tesbih"], e:"Ayakta durmak <b>kıyam</b>, ayakta Kur’an okumak <b>kıraat</b>tır."},
+  {q:"Namazın her rekatında okunması gereken sure hangisidir?", o:["Fâtiha","Kevser","İhlâs","Fil"], e:"Her rekatta <b>Fâtiha</b> okunur."},
+  {q:"Rükûda okunan tesbih hangisidir?", o:["Sübhâne rabbiye’l-azîm","Sübhâne rabbiye’l-a‘lâ","Semiallâhü limen hamideh","Rabbenâ leke’l-hamd"], e:"Rükûda <b>Sübhâne rabbiye’l-azîm</b>, secdede <b>Sübhâne rabbiye’l-a‘lâ</b> denir."},
+  {q:"Namaz nasıl bitirilir?", o:["Önce sağa sonra sola selam verilerek","Secde yapılarak","Ayağa kalkılarak","Tekbir alınarak"], e:"Namaz, başı önce sağa sonra sola çevirerek <b>selam</b> verilerek bitirilir."},
+  {q:"Öğle namazı (sünnetleriyle birlikte) toplam kaç rekattır?", o:["10","4","8","13"], e:"Öğle: 4 ilk sünnet + 4 farz + 2 son sünnet = <b>10 rekat</b>."},
+  {q:"Aşağıdakilerden hangisi <b>vacip</b> bir namazdır?", o:["Vitir namazı","Sabah namazının farzı","Teravih namazı","Cuma namazının farzı"], e:"Vitir ve bayram namazları <b>vacip</b>tir."},
+  {q:"Ramazan ayında yatsı namazından sonra kılınan namaz hangisidir?", o:["Teravih","Teheccüd","Kuşluk","Bayram"], e:"<b>Teravih</b>, Ramazan’da yatsıdan sonra kılınan sünnet bir namazdır."},
+  {q:"Cuma namazının farzı kaç rekattır?", o:["2","3","4","10"], e:"Cuma namazının farzı <b>2 rekattır</b> ve cemaatle kılınır."},
+  {q:"Rükû ve secdesi olmayan, ayakta kılınan namaz hangisidir?", o:["Cenaze namazı","Bayram namazı","Vitir namazı","Teravih namazı"], e:"<b>Cenaze namazı</b> ayakta, dört tekbirle kılınır; rükû ve secdesi yoktur."},
+  {q:"Namaz vakitlerinin girdiğini haber vermek için okunan çağrıya ne denir?", o:["Ezan","Kamet","Hutbe","Tekbir"], e:"Vaktin girdiğini bildiren çağrı <b>ezan</b>dır."},
+  {q:"Kamet ne zaman getirilir?", o:["Farz namaza başlamadan hemen önce","Namaz bittikten sonra","Cuma hutbesinin ortasında","Sabah ezanından önce"], e:"<b>Kamet</b>, farz namaza durmadan hemen önce getirilir."},
+  {q:"Kevser Suresi’nde Peygamberimize hangi iki emir verilmiştir?", o:["Namaz kılmak ve kurban kesmek","Oruç tutmak ve zekât vermek","Hacca gitmek ve dua etmek","Sadaka vermek ve Kur’an okumak"], e:"“…Rabbin için namaz kıl ve kurban kes.” <i>(Kevser Suresi, 2. ayet)</i>"},
+  {q:"“…Şüphesiz namaz, hayâsızlıktan ve kötülükten alıkoyar…” ayeti namazın hangi faydasını anlatır?", o:["İnsanı kötü davranışlardan uzaklaştırdığını","Vücudu güçlendirdiğini","Ünlü olmayı sağladığını","Zengin olmayı sağladığını"], e:"Namaz insanı kötülüklerden korur. <i>(Ankebût Suresi, 45. ayet)</i>"}
+];
+
+// ÖĞLE — Doğru / Yanlış
+const DY = [
+  {s:"Namaz, imandan sonra en önemli ibadettir.", a:true, e:"Namaz, İslam’ın beş şartından biridir ve imandan sonra gelen en önemli ibadettir."},
+  {s:"Namaz yalnızca Ramazan ayında kılınır.", a:false, e:"Namaz her gün beş vakit kılınır."},
+  {s:"Abdest alırken önce ayaklar, sonra yüz yıkanır.", a:false, e:"Ayaklar en son yıkanır. Önce eller, ağız, burun, yüz, kollar; sonra baş meshedilir; en son ayaklar yıkanır."},
+  {s:"Abdest almadan namaz kılınabilir.", a:false, e:"Abdestli olmak (hadesten taharet) namazın dışındaki farzlardandır."},
+  {s:"Yaslanarak ya da uzanarak uyumak abdesti bozar.", a:true, e:"Tuvalet ihtiyacı, akan kan, ağız dolusu kusmak, bayılmak, uyumak ve namazda sesli gülmek abdesti bozar."},
+  {s:"Gusülde ağza ve buruna su vermek farzdır.", a:true, e:"Gusülün farzları: ağza su, buruna su, bütün vücudu yıkamak."},
+  {s:"Teyemmüm, su bulunamadığında veya su kullanılamadığında yapılır.", a:true, e:"Teyemmüm temiz toprakla yapılır ve abdestin/guslün yerini tutar."},
+  {s:"Elbisenin, bedenin ve namaz kılınan yerin temiz olması namazın farzlarındandır.", a:true, e:"Buna <b>necasetten taharet</b> denir; namazın dışındaki farzlardandır."},
+  {s:"Namaz kılarken kıbleye, yani Kâbe’nin bulunduğu yöne dönülür.", a:true, e:"Kıbleye yönelmek (istikbal-i kıble) namazın farzlarındandır."},
+  {s:"Namazda ayakta durmaya “kıyam” denir.", a:true, e:"Kıyam, namazın içindeki farzlardandır."},
+  {s:"Secdede “Sübhâne rabbiye’l-azîm” denir.", a:false, e:"Secdede <b>Sübhâne rabbiye’l-a‘lâ</b> denir. “Sübhâne rabbiye’l-azîm” rükûda okunur."},
+  {s:"Akşam namazının farzı 3 rekattır.", a:true, e:"Akşam: 3 farz + 2 sünnet = 5 rekat."},
+  {s:"Sabah namazı toplam 4 rekattır.", a:true, e:"Sabah: 2 sünnet + 2 farz."},
+  {s:"Vitir namazı yatsı namazından sonra kılınır.", a:true, e:"Vitir, yatsıdan sonra kılınan 3 rekatlık vacip bir namazdır."},
+  {s:"Teravih namazı farz bir namazdır.", a:false, e:"Teravih <b>sünnet</b>tir."},
+  {s:"Cuma namazı öğle vaktinde kılınır.", a:true, e:"Cuma günü öğle namazının yerine cemaatle cuma namazı kılınır."},
+  {s:"Bayram namazları 4 rekattır.", a:false, e:"Bayram namazları <b>2 rekattır</b> ve vaciptir."},
+  {s:"Cenaze namazında rükû ve secde vardır.", a:false, e:"Cenaze namazı ayakta kılınır; rükû ve secdesi yoktur."},
+  {s:"Namazda konuşmak namazı bozar.", a:true, e:"Konuşmak, yiyip içmek, sesli gülmek, göğsü kıbleden çevirmek namazı bozar."},
+  {s:"Mihrap, ezan okunan yüksek kuledir.", a:false, e:"Ezan okunan kule <b>minare</b>dir. Mihrap, imamın namaz kıldırdığı ve kıbleyi gösteren girintidir."},
+  {s:"Minber, cuma ve bayram hutbelerinin okunduğu merdivenli yerdir.", a:true, e:"Hutbe minberde okunur; vaaz ise kürsüde verilir."},
+  {s:"Cemaate namaz kıldıran kişiye müezzin denir.", a:false, e:"Namaz kıldıran kişi <b>imam</b>dır. Müezzin ezan okur ve kamet getirir."},
+  {s:"Kevser Suresi, Kur’an-ı Kerim’in en kısa suresidir.", a:true, e:"Kevser Suresi 3 ayettir; Kur’an’ın en kısa suresidir."},
+  {s:"Namaz yalnızca büyükler içindir; çocukların namazı öğrenmesine gerek yoktur.", a:false, e:"Çocuklar küçük yaşta namazı öğrenip alışkanlık kazanmalıdır. Peygamberimiz çocuklara yedi yaşında namazın öğretilmesini tavsiye etmiştir."}
+];
+
+// İKİNDİ — Sıralama görevleri (items doğru sırayla yazılır, ekranda karıştırılır)
+const SIRA = [
+  {title:"Beş vakit namazı günün başından sonuna doğru sıralayın.", items:["Sabah","Öğle","İkindi","Akşam","Yatsı"]},
+  {title:"Abdestin alınışını sıralayın.", items:["Niyet edilir, Eûzü-Besmele çekilir","Eller bileklere kadar yıkanır","Ağza üç kez su verilir","Buruna üç kez su verilir","Yüz üç kez yıkanır","Kollar dirseklerle birlikte yıkanır (önce sağ)","Baş, kulaklar ve boyun meshedilir","Ayaklar topuklarla birlikte yıkanır (önce sağ)"]},
+  {title:"Teyemmümün yapılışını sıralayın.", items:["Niyet edilir","Eller temiz toprağa vurulur","Eller yüze sürülerek yüz meshedilir","Eller tekrar toprağa vurulur","Kollar dirseklerle birlikte meshedilir (önce sağ, sonra sol)"]},
+  {title:"İki rekatlı bir namazın 1. rekatını sıralayın.", items:["Niyet edilir","“Allahu ekber” denerek iftitah tekbiri alınır","Sübhâneke okunur","Eûzü-Besmele çekilip Fâtiha okunur","Kısa bir sure (zamm-ı sure) okunur","Rükûya varılır","Rükûdan doğrulup kısa süre ayakta durulur","Peş peşe iki secde yapılır"]},
+  {title:"İki rekatlı bir namazın 2. rekatını ve bitişini sıralayın.", items:["Secdeden ayağa kalkılır","Besmele ile Fâtiha ve bir sure okunur","Rükûya varılır","İki secde yapılır","Oturulur ve Ettehiyyâtü okunur","Allahümme salli ve Allahümme bârik okunur","Rabbenâ duaları okunur","Önce sağa, sonra sola selam verilir"]},
+  {title:"Beş vakit namazı rekat sayısına göre <u>azdan çoğa</u> sıralayın.", sub:"(Sünnetler ve vitir dahil toplam rekat)", items:[{t:"Sabah",x:"2 sünnet + 2 farz = 4"},{t:"Akşam",x:"3 farz + 2 sünnet = 5"},{t:"İkindi",x:"4 sünnet + 4 farz = 8"},{t:"Öğle",x:"4 sünnet + 4 farz + 2 sünnet = 10"},{t:"Yatsı",x:"4 sünnet + 4 farz + 2 sünnet + 3 vitir = 13"}]},
+  {title:"Cuma namazının kılınışını sıralayın.", items:["Cuma ezanı okunur","Cumanın ilk sünneti (4 rekat) kılınır","İç ezan okunur, imam minberde hutbe okur","Kamet getirilir","Cumanın farzı (2 rekat) cemaatle kılınır","Cumanın son sünneti (4 rekat) kılınır"]},
+  {title:"Kevser Suresi’nin ayetlerini sıralayın.", sub:"Kevser Suresi (108), 1–3. ayetler", items:[
+    {ar:"إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", t:"Şüphesiz biz sana Kevser’i verdik."},
+    {ar:"فَصَلِّ لِرَبِّكَ وَانْحَرْ", t:"O hâlde Rabbin için namaz kıl ve kurban kes."},
+    {ar:"إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", t:"Asıl soyu kesik olan, sana kin besleyendir."}]}
+];
+
+// AKŞAM — Eşleştirme setleri [kavram, açıklama]
+const ESL = [
+  {title:"Camiyi tanıyalım: Bölümleri görevleriyle eşleştirin.", pairs:[
+    ["Mihrap","İmamın namaz kıldırdığı, kıbleyi gösteren girinti"],
+    ["Minber","Cuma ve bayram hutbesinin okunduğu merdivenli yer"],
+    ["Kürsü","Vaaz ve sohbet yapılan yüksekçe oturma yeri"],
+    ["Minare","Ezan okunan yüksek kule"],
+    ["Şadırvan","Abdest alınan musluklu yer"],
+    ["Son cemaat yeri","Caminin girişinde, geç kalanların da namaz kıldığı bölüm"]]},
+  {title:"Kavramları anlamlarıyla eşleştirin.", pairs:[
+    ["İmam","Cemaate namaz kıldıran kişi"],
+    ["Müezzin","Ezan okuyan ve kamet getiren kişi"],
+    ["Cemaat","Birlikte namaz kılan topluluk"],
+    ["Kıble","Namazda yönelinen Kâbe’nin yönü"],
+    ["Rekat","Kıyam, kıraat, rükû ve secdelerden oluşan namaz bölümü"],
+    ["Kamet","Farz namaza başlarken okunan çağrı"]]},
+  {title:"Namazın içindeki farzları (rükünleri) açıklamalarıyla eşleştirin.", pairs:[
+    ["İftitah tekbiri","“Allahu ekber” diyerek namaza başlamak"],
+    ["Kıyam","Namazda ayakta durmak"],
+    ["Kıraat","Ayakta Kur’an’dan sure veya ayet okumak"],
+    ["Rükû","Eller dizlerde, öne doğru eğilmek"],
+    ["Secde","Alnı, burnu, elleri, dizleri ve ayak parmaklarını yere koymak"],
+    ["Ka‘de-i ahîre","Son rekatta Ettehiyyâtü okuyacak kadar oturmak"]]},
+  {title:"Temizlik kavramlarını eşleştirin.", pairs:[
+    ["Abdest","Dört farzı olan; yüz, kollar, baş ve ayaklarla yapılan temizlik"],
+    ["Gusül","Bütün vücudun yıkanmasıyla yapılan boy abdesti"],
+    ["Teyemmüm","Su yokken temiz toprakla yapılan temizlik"],
+    ["Mesh","Islak eli bir yere sürmek"],
+    ["Hadesten taharet","Abdestsizlik veya gusülsüzlük hâlinden temizlenmek"],
+    ["Necasetten taharet","Beden, elbise ve namaz yerini kirden temizlemek"]]},
+  {title:"Vakitleri rekat sayılarıyla eşleştirin.", pairs:[
+    ["Sabah","2 sünnet + 2 farz"],
+    ["Öğle","4 sünnet + 4 farz + 2 sünnet"],
+    ["İkindi","4 sünnet + 4 farz"],
+    ["Akşam","3 farz + 2 sünnet"],
+    ["Yatsı","4 sünnet + 4 farz + 2 sünnet + 3 vitir"]]},
+  {title:"Namazları özellikleriyle eşleştirin.", pairs:[
+    ["Cuma namazı","Cuma günü öğle vaktinde cemaatle kılınır, hutbe okunur"],
+    ["Bayram namazı","Ramazan ve Kurban bayramlarının sabahında kılınan 2 rekatlık namaz"],
+    ["Cenaze namazı","Vefat eden Müslüman için ayakta kılınır, rükû ve secdesi yoktur"],
+    ["Teravih namazı","Ramazan’da yatsıdan sonra kılınan sünnet namaz"],
+    ["Vitir namazı","Yatsıdan sonra kılınan 3 rekatlık vacip namaz"],
+    ["Teheccüd namazı","Gece uykudan kalkınca kılınan nafile namaz"]]},
+  {title:"Namazda okunanları okunduğu yerle eşleştirin.", pairs:[
+    ["Sübhâneke","İftitah tekbirinden sonra, ilk rekatın başında"],
+    ["Sübhâne rabbiye’l-azîm","Rükûda"],
+    ["Semiallâhü limen hamideh","Rükûdan doğrulurken"],
+    ["Sübhâne rabbiye’l-a‘lâ","Secdede"],
+    ["Ettehiyyâtü","Oturuşlarda"],
+    ["Kunut duaları","Vitir namazının 3. rekatında"]]}
+];
+
+// YATSI — Büyük final (5 kategori × 10/20/30/40 puan)
+const FIN = [
+  {name:"Namaza Hazırlık", icon:"💧", q:[
+    {q:"Abdestin farzları kaç tanedir? Sayınız.", a:"<b>4</b> — Yüzü yıkamak, kolları dirseklerle birlikte yıkamak, başın dörtte birini meshetmek, ayakları topuklarla birlikte yıkamak."},
+    {q:"Gusül abdestinin üç farzını söyleyiniz.", a:"Ağza su vermek (mazmaza), buruna su vermek (istinşak), bütün vücudu kuru yer kalmayacak şekilde yıkamak."},
+    {q:"Abdesti bozan üç durum söyleyiniz.", a:"Tuvalet ihtiyacını gidermek, yel çıkması, vücuttan kan veya irin çıkıp akması, ağız dolusu kusmak, yaslanarak ya da uzanarak uyumak, bayılmak, namazda sesli gülmek. <i>(Herhangi üçü yeterli.)</i>"},
+    {q:"Teyemmüm hangi durumlarda yapılır ve nasıl yapılır?", a:"Su bulunamadığında veya hastalık gibi bir sebeple su kullanılamadığında yapılır. Niyet edilir; eller temiz toprağa vurulup yüz meshedilir, eller tekrar vurulup kollar dirseklerle birlikte meshedilir."}]},
+  {name:"Namazın Farzları ve Kılınışı", icon:"🧎", q:[
+    {q:"Namazın farzları toplam kaç tanedir?", a:"<b>12</b> — 6’sı namazın dışında (şartlar), 6’sı namazın içinde (rükünler)."},
+    {q:"Namazın içindeki farzlardan üçünü söyleyiniz.", a:"İftitah tekbiri, kıyam, kıraat, rükû, secde, ka‘de-i ahîre. <i>(Herhangi üçü.)</i>"},
+    {q:"Namazın dışındaki farzlardan üçünü söyleyiniz.", a:"Hadesten taharet (abdestli olmak), necasetten taharet (temizlik), setr-i avret (örtünmek), istikbal-i kıble (kıbleye dönmek), vakit, niyet. <i>(Herhangi üçü.)</i>"},
+    {q:"Rükûdan doğrulurken ve doğrulunca ne söylenir? Secdede hangi tesbih okunur?", a:"Doğrulurken <b>“Semiallâhü limen hamideh”</b>, doğrulunca <b>“Rabbenâ leke’l-hamd”</b> denir. Secdede <b>“Sübhâne rabbiye’l-a‘lâ”</b> okunur."}]},
+  {name:"Vakitler ve Namaz Çeşitleri", icon:"🕰️", q:[
+    {q:"Beş vakit namazın adlarını sırasıyla söyleyiniz.", a:"Sabah, öğle, ikindi, akşam, yatsı."},
+    {q:"Farz, vacip ve sünnet namazlara birer örnek veriniz.", a:"<b>Farz:</b> beş vakit namazın farzları, cuma namazı · <b>Vacip:</b> vitir, bayram namazları · <b>Sünnet:</b> teravih, vakit namazlarının sünnetleri."},
+    {q:"Vitir dahil beş vakit namaz günde toplam kaç rekattır?", a:"<b>40 rekat</b> — Sabah 4 + Öğle 10 + İkindi 8 + Akşam 5 + Yatsı 13."},
+    {q:"Cuma namazı ile bayram namazı arasındaki iki farkı söyleyiniz.", a:"Cuma namazı <b>farz</b>, bayram namazı <b>vacip</b>tir. Cumada hutbe namazdan <b>önce</b>, bayramda namazdan <b>sonra</b> okunur. Cuma her hafta, bayram namazı yılda iki kez kılınır. Cuma öğle vaktinde, bayram namazı sabah güneş doğduktan bir süre sonra kılınır."}]},
+  {name:"Cami ve Cemaat", icon:"🕌", q:[
+    {q:"Ezan okunan yüksek kuleye ne denir?", a:"<b>Minare</b>"},
+    {q:"Mihrap ile minber arasındaki farkı söyleyiniz.", a:"<b>Mihrap:</b> imamın namaz kıldırdığı, kıble yönünü gösteren girinti. <b>Minber:</b> cuma ve bayram hutbelerinin okunduğu merdivenli yer."},
+    {q:"Cemaatle namaz kılmanın iki faydasını söyleyiniz.", a:"Birlik ve beraberliği güçlendirir, kardeşlik ve yardımlaşmayı artırır, insanlar birbirini tanır ve halini sorar, düzen ve disiplin kazandırır, sevabı daha fazladır.<cite>“Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir.” (Buhârî, Ezân, 30; Müslim, Mesâcid, 249)</cite>"},
+    {q:"Camide uyulması gereken üç adap kuralı söyleyiniz.", a:"Temiz ve düzgün giyinmek, camiye sağ ayakla girmek, ayakkabıları düzenli bırakmak, sessiz olmak, telefonu kapatmak, namaz kılanın önünden geçmemek, camiyi temiz tutmak, başkalarını rahatsız etmemek. <i>(Herhangi üçü.)</i>"}]},
+  {name:"Ayet, Hadis ve Kevser Suresi", icon:"📖", q:[
+    {q:"Kevser Suresi kaç ayettir?", a:"<b>3 ayettir.</b> Kur’an-ı Kerim’in en kısa suresidir."},
+    {q:"“Kevser” kelimesi ne anlama gelir?", a:"Bol nimet, çok hayır demektir. Ayrıca cennette Peygamberimize verilecek ırmak/havuzun adıdır."},
+    {q:"Kevser Suresi’nin anlamını söyleyiniz.", a:"<span class='ar' dir='rtl' lang='ar'>إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ</span>“Şüphesiz biz sana Kevser’i verdik. O hâlde Rabbin için namaz kıl ve kurban kes. Asıl soyu kesik olan, sana kin besleyendir.”<cite>Kevser Suresi, 1–3. ayetler</cite>"},
+    {q:"Peygamberimiz beş vakit namazı, bir evin kapısının önünden akan ve günde beş kez yıkanılan bir şeye benzetmiştir. Bu nedir ve bize ne anlatır?", a:"<b>Bir nehir (ırmak).</b> Günde beş kez yıkanan kimsenin üzerinde kir kalmadığı gibi, beş vakit namaz da insanı günahlardan temizler.<cite>Buhârî, Mevâkît, 6; Müslim, Mesâcid, 283</cite>"}]}
+];
+
+const ROUNDS = [
+  {id:"sabah", name:"Sabah", title:"Bilgi Yarışı", icon:"🌅", meta:"25 soru · çoktan seçmeli",
+   rules:["Sırası gelen takım soruyu cevaplar. İsterseniz üstteki <b>⏱ 30</b> ile süre başlatın.","Doğru cevap: <b>10 puan</b>.","Yanlış cevapta soru diğer takımlara geçer; doğru cevabı ilk veren takım <b>5 puan</b> alır.","Süre yetmezse “Turu bitir” ile sonraki durağa geçebilirsiniz."],
+   verse:"“Namazı kılın, zekâtı verin ve rükû edenlerle birlikte rükû edin.”<cite>Bakara Suresi, 43. ayet</cite>"},
+  {id:"ogle", name:"Öğle", title:"Doğru mu, Yanlış mı?", icon:"☀️", meta:"24 cümle · tüm takımlar",
+   rules:["Bu turda <b>bütün takımlar aynı anda</b> oynar.","Cümle okunur; her takım kararını gösterir: <b>👍 Doğru</b> ya da <b>👎 Yanlış</b>.","“Cevabı göster”e basın, bilen her takıma <b>5 puan</b> verin."],
+   verse:"“…Namaz, müminler üzerine vakitleri belirlenmiş bir farzdır.”<cite>Nisâ Suresi, 103. ayet</cite>"},
+  {id:"ikindi", name:"İkindi", title:"Sırala!", icon:"🌤️", meta:"8 görev · sıralama",
+   rules:["Sırası gelen takım kartlara <b>doğru sırayla</b> dokunur (tahtaya bir öğrenci gelir, takım yardım eder).","Yanlış yere konan karta tekrar dokununca geri alınır.","Hepsi doğru: <b>20 puan</b> · Yarısından fazlası doğru: <b>10 puan</b>."]},
+  {id:"aksam", name:"Akşam", title:"Eşleştir!", icon:"🌇", meta:"7 set · eşleştirme",
+   rules:["Sırası gelen takım soldan bir kavram, sağdan onun açıklamasını seçer.","Doğru eşleştirme: <b>10 puan</b>.","Her denemeden sonra sıra bir sonraki takıma geçer."],
+   verse:"“Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir.”<cite>Buhârî, Ezân, 30; Müslim, Mesâcid, 249</cite>"},
+  {id:"yatsi", name:"Yatsı", title:"Büyük Final", icon:"🌙", meta:"20 soru · 10–40 puan",
+   rules:["Sırası gelen takım bir kategori ve puan seçer.","Takım cevabını söyler; öğretmen “Cevabı göster”e basar ve doğru bilen takıma puanı verir.","Takım bilemezse diğer takımlar el kaldırıp cevap hakkı alabilir.","Tahtada gizli bir <b>🌟 Çifte Puan</b> kutusu var!"],
+   verse:"“Müminler gerçekten kurtuluşa ermiştir. Onlar namazlarında huşû içindedirler.”<cite>Mü’minûn Suresi, 1–2. ayetler</cite>"}
+];
+
+/* =====================================================================
+   OYUN MOTORU
+   ===================================================================== */
+const KEY = "namazYolculugu.v1", MKEY = "namazYolculugu.mute";
+const COLORS = ["#e4572e","#2e86de","#1f9d57","#8e44ad","#d99a06","#d6336c"];
+const ICONS  = ["🌙","⭐","🕌","📖","💧","🌿"];
+const MCOL   = ["#2e86de","#1f9d57","#8e44ad","#e4572e","#d99a06","#d6336c","#16a2a2"];
+let setupNames = ["Mihrap","Minber","Minare","Kubbe","Şadırvan","Kürsü"];
+let setupN = 4;
+
+const $ = id => document.getElementById(id);
+const main = () => $("main");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RD = id => ROUNDS.find(r => r.id === id);
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function shuffleMixed(a){ if(a.length<2) return a.slice(); let s; do{ s=shuffle(a); }while(s.every((v,i)=>v===a[i])); return s; }
+const norm = it => typeof it === "string" ? {t:it} : it;
+
+let S = load();
+let MUTE = false; try{ MUTE = localStorage.getItem(MKEY) === "1"; }catch(e){}
+
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s && s.teams ? s : null; }catch(e){ return null; } }
+function save(){ try{ if(S) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); }catch(e){} }
+function freshProg(id){ return {sabah:0, ogle:0, ikindi:0, aksam:{set:0,m:[]}, yatsi:{used:{}, bonus:Math.floor(Math.random()*FIN.length)+"-"+(1+Math.floor(Math.random()*3))}}[id]; }
+function newGame(names){
+  S = {teams:names.map((n,i)=>({name:n, color:COLORS[i], icon:ICONS[i], score:0})), turn:0, done:{}, prog:{}};
+  ROUNDS.forEach(r => S.prog[r.id] = freshProg(r.id));
+  save();
+}
+
+/* ---------- Sesler (internetsiz, tarayıcıda üretilir) ---------- */
+let AC = null;
+function tone(f, d, type="triangle", when=0, vol=.18){
+  if(MUTE) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + .05);
+  }catch(e){}
+}
+const sOk  = () => { tone(660,.16); tone(880,.28,"triangle",.12); };
+const sBad = () => { tone(240,.3,"sawtooth",0,.09); tone(180,.4,"sawtooth",.16,.09); };
+const sWin = () => [523,659,784,1047].forEach((f,i) => tone(f,.35,"triangle",i*.14));
+const sTick= () => tone(1000,.07,"square",0,.06);
+function toggleMute(){ MUTE = !MUTE; try{ localStorage.setItem(MKEY, MUTE?"1":"0"); }catch(e){} $("muteBtn").textContent = MUTE ? "🔇" : "🔊"; }
+
+/* ---------- Puan çubuğu ---------- */
+function renderScores(){
+  const el = $("scores");
+  if(!S){ el.innerHTML = ""; return; }
+  el.innerHTML = S.teams.map((t,i) =>
+    `<div class="chip ${i===S.turn?"turn":""}" id="chip${i}" style="--c:${t.color}" onclick="chipMenu(${i},event)" title="Puanı düzelt">
+       <span class="dot">${t.icon}</span><span class="nm">${esc(t.name)}</span><span class="pt">${t.score}</span></div>`).join("");
+}
+function award(i, pts){
+  S.teams[i].score += pts; save(); renderScores();
+  const c = $("chip"+i); if(!c) return;
+  c.classList.add("bump");
+  const r = c.getBoundingClientRect(), f = document.createElement("div");
+  f.className = "float" + (pts<0?" neg":""); f.textContent = (pts>0?"+":"") + pts;
+  f.style.left = (r.left + r.width/2 - 24) + "px"; f.style.top = (r.bottom) + "px";
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
+}
+function nextTurn(){ S.turn = (S.turn + 1) % S.teams.length; save(); renderScores(); refreshTurnBadges(); }
+function turnBadge(){ const t = S.teams[S.turn]; return `<span class="turnb" style="--c:${t.color}">Sıra: <b>${t.icon} ${esc(t.name)}</b></span>`; }
+function refreshTurnBadges(){ document.querySelectorAll(".turnb").forEach(e => e.outerHTML = turnBadge()); }
+function chipMenu(i, ev){
+  ev.stopPropagation();
+  const p = $("pop"), r = $("chip"+i).getBoundingClientRect();
+  p.innerHTML = `<div class="pophead">${S.teams[i].icon} ${esc(S.teams[i].name)}: puan düzelt</div>
+    <div class="poprow">${[-10,-5,5,10].map(v => `<button onclick="award(${i},${v})">${v>0?"+":""}${v}</button>`).join("")}</div>
+    <button class="popturn" onclick="setTurn(${i})">Sırayı bu takıma ver</button>`;
+  p.style.left = Math.max(8, Math.min(window.innerWidth - 250, r.left)) + "px";
+  p.style.top = (r.bottom + 8 + window.scrollY) + "px";
+  p.hidden = false;
+}
+function setTurn(i){ S.turn = i; save(); renderScores(); refreshTurnBadges(); $("pop").hidden = true; }
+document.addEventListener("click", e => { if(!$("pop").contains(e.target)) $("pop").hidden = true; });
+
+/* ---------- Sayaç, tam ekran, bildirim ---------- */
+let TM = null, TL = 0;
+function startTimer(s){
+  stopTimer(); TL = s; const ft = $("ftimer"); ft.hidden = false; ft.classList.remove("warn"); $("ftv").textContent = TL;
+  TM = setInterval(() => {
+    TL--; $("ftv").textContent = TL;
+    if(TL <= 5 && TL > 0){ ft.classList.add("warn"); sTick(); }
+    if(TL <= 0){ clearInterval(TM); TM = null; sBad(); $("ftv").textContent = "0"; setTimeout(() => { if(!TM) ft.hidden = true; }, 2500); }
+  }, 1000);
+}
+function stopTimer(){ if(TM) clearInterval(TM); TM = null; $("ftimer").hidden = true; }
+function toggleFS(){
+  try{
+    const pr = !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+    if(pr && pr.catch) pr.catch(() => toast("Tam ekran burada açılamıyor. Tarayıcıda F11 tuşunu deneyin."));
+  }catch(e){ toast("Tam ekran burada açılamıyor. Tarayıcıda F11 tuşunu deneyin."); }
+}
+/* Sayfa içi onay penceresi (tarayıcının kendi onay kutusu her yerde çalışmadığı için) */
+let ASKFN = null;
+function ask(msg, yesLabel, onYes){
+  ASKFN = onYes;
+  $("modalRoot").innerHTML = `<div class="modal"><div class="mcard" style="max-width:640px"><div class="askq">${msg}</div>
+    <div class="mbtns"><button class="btn ghost dark" onclick="closeModal()">Vazgeç</button><button class="btn big" onclick="askYes()">${yesLabel}</button></div></div></div>`;
+}
+function askYes(){ const f = ASKFN; ASKFN = null; closeModal(); if(f) f(); }
+let toastT = null;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1800); }
+function theme(id){ document.body.className = id ? "t-" + id : ""; }
+function scrollTopNow(){ window.scrollTo({top:0}); }
+
+/* ---------- Başlangıç ekranı ---------- */
+function renderStart(){
+  theme(""); renderScores(); scrollTopNow();
+  const doneCount = S ? ROUNDS.filter(r => S.done[r.id]).length : 0;
+  main().innerHTML = `
+    <div class="hero"><div class="hero-ic">🕌</div><h1>Namaz Yolculuğu</h1>
+      <p class="sub">5. Sınıf · 2. Ünite: Namaz — Tekrar ve Değerlendirme Oyunu</p></div>
+    ${S ? `<div class="card resume"><div><b>Kayıtlı oyun var</b><div class="muted">${S.teams.map(t => esc(t.name)+": "+t.score).join(" · ")} — Tamamlanan durak: ${doneCount}/5</div></div>
+      <button class="btn big" onclick="goMap()">Kaldığın yerden devam et ▶</button></div>` : ""}
+    <div class="card setup">
+      <h2>Takımları kurun</h2>
+      <div class="row"><span>Takım sayısı:</span>${[2,3,4,5,6].map(n => `<button class="nbtn ${n===setupN?"on":""}" onclick="setN(${n})">${n}</button>`).join("")}</div>
+      <div class="tnames">${Array.from({length:setupN}, (_,i) => `<label style="--c:${COLORS[i]}"><span class="dot">${ICONS[i]}</span><input id="tn${i}" value="${esc(setupNames[i])}" maxlength="16" aria-label="${i+1}. takımın adı"></label>`).join("")}</div>
+      <div class="center"><button class="btn big" onclick="beginGame()">${S ? "Yeni oyun başlat" : "Oyuna başla"} ▶</button></div>
+    </div>`;
+}
+function readNames(){ for(let i=0;i<setupN;i++){ const el = $("tn"+i); if(el) setupNames[i] = el.value.trim() || setupNames[i]; } }
+function setN(n){ readNames(); setupN = n; renderStart(); }
+function beginGame(){
+  readNames();
+  const go = () => { newGame(setupNames.slice(0, setupN).map((n,i) => n || "Takım " + (i+1))); renderScores(); goMap(); };
+  if(S) ask("Kayıtlı oyun silinecek ve yeni oyun başlayacak. Emin misiniz?", "Evet, yeni oyun", go); else go();
+}
+function resetAll(){
+  ask("Bütün puanlar silinip başa dönülsün mü?", "Evet, sıfırla", () => { S = null; save(); stopTimer(); renderStart(); });
+}
+
+/* ---------- Harita ---------- */
+function progText(id){
+  const p = S.prog[id];
+  if(id === "sabah")  return p ? `Devam: ${p+1}. soru` : "▶ Başla";
+  if(id === "ogle")   return p ? `Devam: ${p+1}. cümle` : "▶ Başla";
+  if(id === "ikindi") return p ? `Devam: ${p+1}. görev` : "▶ Başla";
+  if(id === "aksam")  return (p.set || p.m.length) ? `Devam: ${p.set+1}. set` : "▶ Başla";
+  if(id === "yatsi")  { const u = Object.keys(p.used).length; return u ? `Devam: ${u}/20 açıldı` : "▶ Başla"; }
+}
+function goMap(){
+  if(!S){ renderStart(); return; }
+  stopTimer(); closeModal(); theme(""); renderScores(); scrollTopNow();
+  main().innerHTML = `
+    <div class="maphead"><h1>Yolculuk Haritası</h1><p>Beş vakit, beş durak! Her durakta başka bir oyun sizi bekliyor.</p></div>
+    <div class="stations">${ROUNDS.map((r,i) => `
+      <button class="station st-${r.id} ${S.done[r.id]?"done":""}" onclick="renderIntro('${r.id}')">
+        <div class="sky">${r.icon}</div>
+        <div class="sinfo"><div class="snum">${i+1}. durak · ${r.name}</div><div class="stitle">${r.title}</div>
+          <div class="smeta">${r.meta}</div><div class="sstat">${S.done[r.id] ? "✓ Tamamlandı" : progText(r.id)}</div></div>
+      </button>`).join("")}</div>
+    <div class="mapfoot">
+      <div class="tip">💡 Öneri: <b>1. ders</b> Sabah · Öğle · İkindi — <b>2. ders</b> Akşam · Yatsı. Oyun kendiliğinden kaydedilir; teneffüsten sonra sayfayı açınca kaldığınız yerden devam edersiniz.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" onclick="renderStart()">⚙️ Takımlar</button><button class="btn" onclick="renderEnd()">🏆 Sonuçlar</button></div>
+    </div>`;
+}
+
+/* ---------- Tur girişi / bitişi ---------- */
+const R = {sabah:rMC, ogle:rDY, ikindi:rSira, aksam:rEs, yatsi:rFinal};
+function isStarted(id){ const p = S.prog[id]; return id==="aksam" ? (p.set>0||p.m.length>0) : id==="yatsi" ? Object.keys(p.used).length>0 : p>0; }
+function renderIntro(id){
+  const r = RD(id); theme(id); scrollTopNow();
+  const done = S.done[id];
+  main().innerHTML = `<div class="card intro">
+    <div class="ibig">${r.icon}</div><div class="ikick">${r.name} durağı</div><h1>${r.title}</h1>
+    <ul class="rules">${r.rules.map(x => `<li>${x}</li>`).join("")}</ul>
+    ${r.verse ? `<blockquote class="verse">${r.verse}</blockquote>` : ""}
+    <div class="ibtns"><button class="btn ghost dark" onclick="goMap()">← Harita</button>
+      ${done ? `<button class="btn big" onclick="replay('${id}')">↺ Baştan oyna</button>`
+             : `${isStarted(id) ? `<button class="btn ghost dark" onclick="replay('${id}')">↺ Baştan başla</button>` : ""}<button class="btn big" onclick="R['${id}']()">${isStarted(id) ? "Devam et" : "Başla"} ▶</button>`}
+    </div></div>`;
+}
+function replay(id){ S.prog[id] = freshProg(id); S.done[id] = false; ES = null; save(); R[id](); }
+function navHTML(id, nextFn){
+  return `<div class="nav"><button class="btn ghost" onclick="finishRound('${id}')">⏹ Turu bitir</button>
+    ${nextFn ? `<button class="btn big" id="nextBtn" onclick="${nextFn}">Sonraki ▶</button>` : ""}</div>`;
+}
+function finishRound(id){ ask("Bu tur bitirilsin mi? Kalan sorular atlanacak.", "Evet, turu bitir", () => roundDone(id)); }
+function standingsHTML(){
+  const max = Math.max(10, ...S.teams.map(t => t.score));
+  const ranked = S.teams.slice().sort((a,b) => b.score - a.score);
+  return `<div class="standings">${ranked.map((t,k) => `<div class="srow" style="--c:${t.color}"><span>${k+1}.</span><span>${t.icon} ${esc(t.name)}</span>
+    <div class="sbar"><i style="width:${Math.max(2, t.score/max*100)}%"></i></div><span style="text-align:right">${t.score}</span></div>`).join("")}</div>`;
+}
+function roundDone(id){
+  S.done[id] = true; save(); stopTimer(); closeModal(); scrollTopNow(); sWin();
+  const r = RD(id), all = ROUNDS.every(x => S.done[x.id]);
+  const nextR = ROUNDS.find(x => !S.done[x.id]);
+  main().innerHTML = `<div class="card intro"><div class="ibig">${r.icon}</div><div class="ikick">${r.name} durağı tamamlandı!</div>
+    <h1>Ara sonuçlar</h1>${standingsHTML()}
+    <div class="ibtns"><button class="btn ghost dark" onclick="goMap()">🗺️ Harita</button>
+      ${all ? `<button class="btn big" onclick="renderEnd()">🏆 Final sonuçları</button>`
+            : nextR ? `<button class="btn big" onclick="renderIntro('${nextR.id}')">${nextR.icon} ${nextR.name} durağına geç ▶</button>` : ""}</div></div>`;
+}
+
+/* ---------- 1) SABAH: Çoktan seçmeli ---------- */
+let MCQ = null;
+function rMC(){
+  theme("sabah"); scrollTopNow();
+  const i = S.prog.sabah; if(i >= MC.length) return roundDone("sabah");
+  const q = MC[i];
+  MCQ = {opts: shuffle(q.o.map((t,k) => ({t, ok:k===0}))), picked:false, revealed:false};
+  main().innerHTML = `<div class="qhead"><span class="pill">Soru ${i+1} / ${MC.length}</span>${turnBadge()}</div>
+    <div class="card"><div class="qtext">${q.q}</div>
+      <div class="opts">${MCQ.opts.map((o,k) => `<button class="opt" id="op${k}" onclick="mcPick(${k})"><span class="let">${"ABCD"[k]}</span><span>${o.t}</span></button>`).join("")}</div>
+      <div id="fb"></div>
+      <div class="center"><button class="linkbtn" id="showA" onclick="mcReveal()">Cevabı göster (puansız)</button></div>
+    </div>${navHTML("sabah","mcNext()")}`;
+}
+function mcPick(k){
+  if(MCQ.picked) return; MCQ.picked = true; stopTimer();
+  const tm = S.teams[S.turn];
+  if(MCQ.opts[k].ok){
+    award(S.turn, 10); sOk();
+    $("fb").innerHTML = `<div class="fb ok">✓ Doğru! ${tm.icon} <b>${esc(tm.name)}</b> +10 puan</div>`;
+    mcReveal(k);
+  } else {
+    sBad(); $("op"+k).classList.add("bad"); $("op"+k).disabled = true;
+    $("fb").innerHTML = `<div class="fb bad">✗ Yanlış! Soru diğer takımlara geçti — doğru cevabı ilk veren takım +5 alır.</div>
+      <div class="awardrow">${S.teams.map((t,j) => j===S.turn ? "" : `<button class="abtn" style="--c:${t.color}" onclick="mcSteal(${j})">${t.icon} ${esc(t.name)} +5</button>`).join("")}
+      <button class="abtn none" onclick="mcReveal()">Kimse bilemedi</button></div>`;
+  }
+}
+function mcSteal(j){ award(j, 5); sOk(); mcReveal(); }
+function mcReveal(){
+  if(MCQ.revealed) return; MCQ.revealed = true; MCQ.picked = true; stopTimer();
+  MCQ.opts.forEach((o,j) => { const b = $("op"+j); b.disabled = true; if(o.ok) b.classList.add("ok"); else if(!b.classList.contains("bad")) b.classList.add("dim"); });
+  document.querySelectorAll("#fb .awardrow button").forEach(b => b.disabled = true);
+  const a = $("showA"); if(a) a.remove();
+  const e = MC[S.prog.sabah].e; if(e) $("fb").insertAdjacentHTML("beforeend", `<div class="expl">💡 ${e}</div>`);
+}
+function mcNext(){ S.prog.sabah++; nextTurn(); rMC(); }
+
+/* ---------- 2) ÖĞLE: Doğru / Yanlış ---------- */
+function rDY(){
+  theme("ogle"); scrollTopNow();
+  const i = S.prog.ogle; if(i >= DY.length) return roundDone("ogle");
+  main().innerHTML = `<div class="qhead"><span class="pill">Cümle ${i+1} / ${DY.length}</span><span class="pill soft">Bütün takımlar oynar</span></div>
+    <div class="card"><div class="qtext center">${DY[i].s}</div>
+      <div class="dyhint" id="dyh">👍 Doğru mu? &nbsp;·&nbsp; 👎 Yanlış mı?</div>
+      <div id="dyres"></div>
+      <div class="center" id="revWrap"><button class="btn big" onclick="dyReveal()">Cevabı göster</button></div>
+    </div>${navHTML("ogle","dyNext()")}`;
+}
+function dyReveal(){
+  const d = DY[S.prog.ogle]; $("revWrap").remove(); $("dyh").remove(); stopTimer();
+  tone(784,.18); tone(1046,.25,"triangle",.1);
+  $("dyres").innerHTML = `<div class="stamp ${d.a?"ok":"bad"}">${d.a ? "✓ DOĞRU" : "✗ YANLIŞ"}</div>
+    ${d.e ? `<div class="expl">💡 ${d.e}</div>` : ""}
+    <div class="awardrow"><span>Bilen takımlar:</span>${S.teams.map((t,j) => `<button class="abtn" style="--c:${t.color}" onclick="award(${j},5);this.disabled=true;this.classList.add('given')">${t.icon} ${esc(t.name)} +5</button>`).join("")}</div>`;
+}
+function dyNext(){ S.prog.ogle++; save(); rDY(); }
+
+/* ---------- 3) İKİNDİ: Sıralama ---------- */
+let SI = null;
+function rSira(){
+  theme("ikindi"); scrollTopNow();
+  const i = S.prog.ikindi; if(i >= SIRA.length) return roundDone("ikindi");
+  const t = SIRA[i];
+  SI = {i, t, order: shuffleMixed(t.items.map((_,k) => k)), placed:[], checked:false, res:null};
+  drawSira();
+}
+function itemHTML(it, showX){
+  it = norm(it);
+  if(it.ar) return `<span><span class="ar" dir="rtl" lang="ar">${it.ar}</span><span class="mealsm">${it.t}</span></span>`;
+  return `<span>${it.t}${showX && it.x ? ` <em class="xtra">(${it.x})</em>` : ""}</span>`;
+}
+function drawSira(){
+  const t = SI.t, n = t.items.length;
+  const slots = t.items.map((_,p) => {
+    const k = SI.placed[p], st = SI.checked ? (k===p ? "ok" : "bad") : "";
+    return `<div class="slot ${k!=null?"filled":""} ${st}" ${k!=null && !SI.checked ? `onclick="siRemove(${p})" title="Geri al"` : ""}>
+      <span class="sn">${p+1}</span>${k!=null ? itemHTML(t.items[k], SI.checked) : `<span class="ph">…</span>`}</div>`;
+  }).join("");
+  const pool = SI.order.filter(k => !SI.placed.includes(k)).map(k => `<button class="pitem" onclick="siPick(${k})">${itemHTML(t.items[k], false)}</button>`).join("");
+  let res = "";
+  if(SI.res){
+    const r = SI.res, tm = S.teams[r.team];
+    res = `<div class="result ${r.c===n?"ok":""}">${r.c===n ? "🎉 Hepsi doğru!" : `${r.c} / ${n} doğru.`} ${tm.icon} ${esc(tm.name)} ${r.pts ? `<b>+${r.pts} puan</b>` : "puan alamadı"}</div>
+      ${r.c===n ? "" : `<div class="correctlist"><b>Doğru sıra:</b><ol>${t.items.map(it => `<li>${itemHTML(it, true)}</li>`).join("")}</ol></div>`}`;
+  }
+  main().innerHTML = `<div class="qhead"><span class="pill">Görev ${SI.i+1} / ${SIRA.length}</span>${SI.checked ? "" : turnBadge()}</div>
+    <div class="card"><div class="qtext" style="margin-bottom:${t.sub?"4px":"18px"}">${t.title}</div>${t.sub ? `<div class="muted" style="font-size:19px;font-weight:700;margin-bottom:16px">${t.sub}</div>` : ""}
+      <div class="sgrid">
+        <div class="slots"><div class="slots-h">Sıralamanız</div>${slots}</div>
+        ${SI.checked ? `<div>${res}</div>` : `<div><div class="pool-h" style="margin-bottom:8px">Kartlar — sırayla dokunun</div><div class="pool">${pool || `<div class="muted center" style="padding:16px;font-weight:800">Bütün kartlar yerleşti. Kontrol edebilirsiniz.</div>`}</div>
+          <div class="gapbtns"><button class="btn ghost dark" onclick="siClear()">Temizle</button><button class="btn big" ${SI.placed.length<n?"disabled":""} onclick="siCheck()">Kontrol et ✓</button></div></div>`}
+      </div>
+    </div>${navHTML("ikindi","siNext()")}`;
+}
+function siPick(k){ SI.placed.push(k); tone(520,.06,"sine",0,.1); drawSira(); }
+function siRemove(p){ SI.placed.splice(p, 1); drawSira(); }
+function siClear(){ SI.placed = []; drawSira(); }
+function siCheck(){
+  const n = SI.t.items.length, c = SI.placed.filter((k,p) => k===p).length;
+  const pts = c===n ? 20 : c > n/2 ? 10 : 0;
+  SI.checked = true; SI.res = {c, pts, team:S.turn};
+  if(pts) award(S.turn, pts);
+  c===n ? sOk() : (pts ? tone(600,.2) : sBad());
+  drawSira();
+}
+function siNext(){
+  const go = () => { S.prog.ikindi++; nextTurn(); rSira(); };
+  if(SI && SI.checked) go(); else ask("Bu görev kontrol edilmedi. Yine de geçilsin mi?", "Evet, geç", go);
+}
+
+/* ---------- 4) AKŞAM: Eşleştirme ---------- */
+let ES = null;
+function rEs(){
+  theme("aksam"); scrollTopNow();
+  const p = S.prog.aksam; if(p.set >= ESL.length) return roundDone("aksam");
+  if(!ES || ES.set !== p.set) ES = {set:p.set, right:shuffleMixed(ESL[p.set].pairs.map((_,k) => k)), sel:null, wrong:null};
+  drawEs();
+}
+function drawEs(){
+  const p = S.prog.aksam, set = ESL[p.set], m = p.m, done = m.length === set.pairs.length;
+  const btn = (k, side) => {
+    const mi = m.indexOf(k), col = mi >= 0 ? `--mc:${MCOL[mi % MCOL.length]}` : "";
+    const cls = [side, mi>=0 ? "matched" : "", side==="left" && ES.sel===k ? "sel" : "", side==="right" && ES.wrong===k ? "wrong" : ""].join(" ");
+    return `<button class="mitem ${cls}" style="${col}" ${mi>=0 ? "disabled" : ""} onclick="${side==="left" ? `esLeft(${k})` : `esRight(${k})`}">
+      ${mi>=0 ? `<span class="mno">${mi+1}</span>` : ""}<span>${set.pairs[k][side==="left" ? 0 : 1]}</span></button>`;
+  };
+  main().innerHTML = `<div class="qhead"><span class="pill">Set ${p.set+1} / ${ESL.length}</span>${done ? "" : turnBadge()}</div>
+    <div class="card"><div class="qtext">${set.title}</div>
+      <div class="match"><div class="mcol">${set.pairs.map((_,k) => btn(k,"left")).join("")}</div>
+        <div class="mcol">${ES.right.map(k => btn(k,"right")).join("")}</div></div>
+      ${done ? `<div class="result ok">🎉 Set tamamlandı!</div>` : `<div class="hintline">Önce <b>soldan</b> bir kavram, sonra <b>sağdan</b> açıklamasını seçin.</div>`}
+    </div>${navHTML("aksam","esNext()")}`;
+}
+function esLeft(k){ ES.sel = k; ES.wrong = null; tone(520,.06,"sine",0,.1); drawEs(); }
+function esRight(k){
+  if(ES.sel == null){ toast("Önce soldan bir kavram seçin"); return; }
+  const p = S.prog.aksam, n = ESL[p.set].pairs.length, tm = S.teams[S.turn];
+  if(k === ES.sel){
+    p.m.push(k); award(S.turn, 10); sOk(); ES.wrong = null;
+    if(p.m.length === n - 1){ p.m.push([...Array(n).keys()].find(x => !p.m.includes(x))); }
+  } else {
+    ES.wrong = k; sBad(); toast(`${tm.icon} ${tm.name}: yanlış eşleştirme`);
+    setTimeout(() => { if(ES && ES.wrong === k){ ES.wrong = null; drawEs(); } }, 900);
+  }
+  ES.sel = null; nextTurn(); drawEs();
+}
+function esNext(){
+  const p = S.prog.aksam;
+  const go = () => { p.set++; p.m = []; ES = null; save(); rEs(); };
+  if(p.m.length < ESL[p.set].pairs.length) ask("Bu set bitmedi. Yine de sonraki sete geçilsin mi?", "Evet, geç", go); else go();
+}
+
+/* ---------- 5) YATSI: Büyük final ---------- */
+let FQ = null;
+function rFinal(){
+  theme("yatsi"); scrollTopNow();
+  const y = S.prog.yatsi, total = FIN.length * 4, used = Object.keys(y.used).length;
+  if(used >= total) return roundDone("yatsi");
+  main().innerHTML = `<div class="qhead"><span class="pill">${used} / ${total} soru açıldı</span>${turnBadge()}</div>
+    <div class="board" style="--cols:${FIN.length}">
+      ${FIN.map(c => `<div class="bh"><span class="bi">${c.icon}</span>${c.name}</div>`).join("")}
+      ${[0,1,2,3].map(r => FIN.map((c,ci) => {
+        const id = ci+"-"+r, u = y.used[id];
+        if(u !== undefined) return `<div class="bc used" style="--c:${u>=0 ? S.teams[u].color : "#777"}">${u>=0 ? S.teams[u].icon : "—"}</div>`;
+        return `<button class="bc" onclick="openQ(${ci},${r})">${(r+1)*10}</button>`;
+      }).join("")).join("")}
+    </div>${navHTML("yatsi", null)}`;
+}
+function openQ(ci, r){
+  const y = S.prog.yatsi, id = ci+"-"+r, c = FIN[ci], q = c.q[r], bonus = y.bonus === id, pts = (r+1)*10*(bonus?2:1);
+  FQ = {id, pts};
+  if(bonus) sWin(); else tone(660,.12);
+  $("modalRoot").innerHTML = `<div class="modal"><div class="mcard">
+    ${bonus ? `<div class="bonus">🌟 ÇİFTE PUAN! 🌟</div>` : ""}
+    <div class="mhead"><span>${c.icon} ${c.name}</span><span>${turnBadge()}</span><span class="pts">${pts} puan</span></div>
+    <div class="mq">${q.q}</div>
+    <div class="mans" id="mans" hidden>${q.a}</div>
+    <div class="mbtns" id="mb1"><button class="btn ghost dark" onclick="closeModal()">Vazgeç</button><button class="btn big" onclick="showAns()">Cevabı göster</button></div>
+    <div id="mb2" hidden><div class="awardrow" style="justify-content:center"><span>Puanı alan takım:</span>
+      ${S.teams.map((t,i) => `<button class="abtn ${i===S.turn?"turnb2":""}" style="--c:${t.color}" onclick="closeQ(${i})">${t.icon} ${esc(t.name)} +${pts}</button>`).join("")}
+      <button class="abtn none" onclick="closeQ(-1)">Kimse bilemedi</button></div></div>
+  </div></div>`;
+}
+function showAns(){ $("mans").hidden = false; $("mb1").hidden = true; $("mb2").hidden = false; stopTimer(); tone(784,.18); }
+function closeQ(i){
+  if(!FQ) return;
+  if(i >= 0){ award(i, FQ.pts); sOk(); }
+  S.prog.yatsi.used[FQ.id] = i; FQ = null;
+  closeModal(); nextTurn(); rFinal();
+}
+function closeModal(){ $("modalRoot").innerHTML = ""; }
+
+/* ---------- Sonuç ekranı ---------- */
+function renderEnd(){
+  theme("yatsi"); stopTimer(); closeModal(); scrollTopNow();
+  const ranked = S.teams.slice().sort((a,b) => b.score - a.score);
+  const rank = t => 1 + S.teams.filter(x => x.score > t.score).length;
+  const top = ranked.slice(0,3), pod = [top[1], top[0], top[2]].filter(Boolean);
+  const medal = r => ["🥇","🥈","🥉"][r-1] || "🎖️";
+  main().innerHTML = `<div class="endwrap">
+    <h1 class="endh">Yolculuk tamamlandı! 🎉</h1>
+    <div class="podium">${pod.map(t => { const r = rank(t); return `<div class="pod r${Math.min(r,3)}" style="--c:${t.color}">
+      <div class="pmed">${medal(r)}</div><div class="pname">${t.icon} ${esc(t.name)}</div><div class="pscore">${t.score}</div><div class="pblock">${r}</div></div>`; }).join("")}</div>
+    ${ranked.length > 3 ? `<div class="rest">${ranked.slice(3).map(t => `<span style="--c:${t.color}">${rank(t)}. ${t.icon} ${esc(t.name)} — ${t.score}</span>`).join("")}</div>` : ""}
+    <blockquote class="verse light">“…Beni anmak için namaz kıl.”<cite>Tâhâ Suresi, 14. ayet</cite></blockquote>
+    <div class="ibtns"><button class="btn ghost" onclick="goMap()">🗺️ Harita</button><button class="btn" onclick="resetAll()">Yeni oyun</button></div>
+  </div>`;
+  sWin(); confetti();
+}
+function confetti(){
+  const cv = document.createElement("canvas"); cv.id = "confetti"; document.body.appendChild(cv);
+  const ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#ffd36b","#e4572e","#2e86de","#1f9d57","#8e44ad","#fff"];
+  const P = Array.from({length:220}, () => ({x:Math.random()*cv.width, y:-20-Math.random()*cv.height*.6, vx:(Math.random()-.5)*3, vy:2+Math.random()*4, r:4+Math.random()*6, a:Math.random()*6, c:cols[Math.floor(Math.random()*cols.length)]}));
+  let f = 0;
+  (function step(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .03; p.a += .1; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); });
+    if(++f < 330) requestAnimationFrame(step); else cv.remove();
+  })();
+}
+
+/* ---------- Öğretmen rehberi ---------- */
+function showHelp(){
+  $("modalRoot").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="mcard help">
+    <h2>❔ Öğretmen rehberi</h2>
+    <h3>Hazırlık</h3>
+    <ul><li>Sınıfı 3–5 takıma ayırın, takım adlarını başlangıç ekranında yazın.</li>
+      <li>Öğle turu için her takımın 👍/👎 göstermesi yeter (isterseniz yeşil/kırmızı kart).</li>
+      <li>⛶ düğmesiyle tam ekrana geçin.</li></ul>
+    <h3>Süre planı (2 ders saati)</h3>
+    <ul><li><b>1. ders:</b> Sabah (~18 dk) · Öğle (~12 dk) · İkindi (~10 dk)</li>
+      <li><b>2. ders:</b> Akşam (~15 dk) · Yatsı / Büyük Final (~20 dk) · Ödül töreni</li>
+      <li>Süre daralırsa “⏹ Turu bitir” ile durağı kapatıp sonrakine geçebilirsiniz.</li></ul>
+    <h3>Kontroller</h3>
+    <ul><li>Üstteki takım puanına dokunarak <b>puan düzeltebilir</b> ya da <b>sırayı</b> başka takıma verebilirsiniz.</li>
+      <li>⏱ 30 / ⏱ 60: sayaç başlatır; sayaca dokununca durur.</li>
+      <li>Oyun her adımda <b>kendiliğinden kaydedilir</b>. Sayfa kapansa bile aynı bilgisayarda açınca “Kaldığın yerden devam et” çıkar.</li>
+      <li>🗺️ Harita için soldaki “Namaz Yolculuğu” yazısına dokunun.</li></ul>
+    <div class="mbtns" style="margin-top:18px"><button class="btn big" onclick="closeModal()">Tamam</button></div>
+  </div></div>`;
+}
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeModal();
+  if(e.key === "ArrowRight" && !$("modalRoot").innerHTML && document.activeElement.tagName !== "INPUT"){ const n = $("nextBtn"); if(n) n.click(); }
+});
+
+$("muteBtn").textContent = MUTE ? "🔇" : "🔊";
+renderScores(); renderStart();
+</script>
+</body>
+</html>

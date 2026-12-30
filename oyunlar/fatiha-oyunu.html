@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Fâtiha Oyunu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,800;1,500;1,600&family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: tek sütun oyun masası — üstte sure başlığı, altında 4 oyun sekmesi, ortada oyun alanı */
+:root{
+  --bg:#EDF1EF; --card:#FFFFFF; --ink:#18272F; --muted:#56686E; --line:#C9D4D0;
+  --lapis:#1E4C76; --lapis-soft:#DCE7F1; --gold:#A87A22; --gold-soft:#F3E7CC;
+  --ok:#2D7A4E; --ok-soft:#DDF0E4; --bad:#B03F2D; --bad-soft:#F6DFDA;
+  --f-okunus:'Alegreya',Georgia,serif;
+  --f-head:'Alegreya',Georgia,serif;
+  --f-body:'Noto Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E181D; --card:#16242B; --ink:#E4ECE9; --muted:#93A6AB; --line:#2A3C44;
+  --lapis:#86B6E4; --lapis-soft:#1D3447; --gold:#D8AE5E; --gold-soft:#3A2F1A;
+  --ok:#62C48F; --ok-soft:#173527; --bad:#E58270; --bad-soft:#3E211C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E181D; --card:#16242B; --ink:#E4ECE9; --muted:#93A6AB; --line:#2A3C44;
+  --lapis:#86B6E4; --lapis-soft:#1D3447; --gold:#D8AE5E; --gold-soft:#3A2F1A;
+  --ok:#62C48F; --ok-soft:#173527; --bad:#E58270; --bad-soft:#3E211C; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+.ok-text{font-family:var(--f-okunus);font-style:italic;font-weight:600}
+
+header{text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+header h1{margin:0;font-family:var(--f-head);font-weight:800;font-size:clamp(30px,6vw,42px);color:var(--lapis);letter-spacing:.01em}
+header p{margin:0;color:var(--muted);font-size:14px}
+.ornament{width:180px;height:10px;color:var(--gold)}
+
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+nav button{font:600 14px/1.25 var(--f-body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);
+  border-radius:10px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button small{font-weight:400;color:var(--muted);font-size:12px}
+nav button .stars{color:var(--gold);font-size:13px;letter-spacing:1px;min-height:1em}
+nav button[aria-selected="true"]{border-color:var(--lapis);background:var(--lapis-soft);color:var(--lapis)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:560px){nav{grid-template-columns:repeat(2,1fr)}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-family:var(--f-head);font-size:21px}
+.panel-head .hint{color:var(--muted);font-size:14px;flex-basis:100%}
+.stat{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stat b{color:var(--ink)}
+
+/* kartlar */
+.chip{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;
+  padding:8px 14px;cursor:pointer;text-align:center;transition:transform .12s,background .2s,border-color .2s}
+.chip:hover{border-color:var(--lapis)}
+.chip.ok-text{font-size:19px;line-height:1.4;padding:8px 14px}
+.chip.sel{border-color:var(--lapis);background:var(--lapis-soft)}
+.chip.done{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);cursor:default;opacity:.75}
+.chip.wrong{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}.chip.wrong{animation:none}}
+
+/* sırala */
+.mushaf{border:1.5px dashed var(--gold);background:var(--gold-soft);border-radius:12px;padding:12px 16px;min-height:80px;
+  display:flex;flex-direction:column;gap:8px}
+.mushaf .empty{display:block;text-align:center;color:var(--muted);font-size:14px;line-height:52px}
+.mline{display:flex;gap:12px;align-items:baseline}
+.mline .ok-text{font-size:19px}
+.mline .tr{font-size:14px;color:var(--muted)}
+.num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border:1.5px solid var(--gold);
+  border-radius:50%;font:700 13px var(--f-body);color:var(--gold)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* eşleştir */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.col .chip{width:100%}
+.col .chip.tr{font-size:14px;line-height:1.35;padding:10px;text-align:left}
+.col .chip.ok-text{font-size:17px;text-align:left}
+.colhead{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center}
+
+/* boşluk */
+.q{font-size:clamp(22px,4.5vw,28px);text-align:center;line-height:1.7;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3em}
+.blank{display:inline-block;min-width:4em;border-bottom:3px dashed var(--lapis);color:var(--ok)}
+.meal{text-align:center;color:var(--muted);font-size:15px;margin:0}
+.opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.opts .chip{font-size:22px;min-width:120px}
+
+.result{border-radius:12px;padding:14px 16px;background:var(--ok-soft);color:var(--ink);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap}
+.result .big{font-family:var(--f-head);font-size:19px;font-weight:800}
+.result .stars{color:var(--gold);font-size:22px;letter-spacing:2px}
+.btn{font:600 15px var(--f-body);border:0;border-radius:10px;padding:10px 18px;background:var(--lapis);color:var(--card);cursor:pointer}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+footer{color:var(--muted);font-size:13px;text-align:center}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Fâtiha Sûresi</h1>
+    <svg class="ornament" viewBox="0 0 180 10" aria-hidden="true"><path d="M0 5H70M110 5H180" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M90 0L96 5L90 10L84 5Z" fill="currentColor"/><circle cx="76" cy="5" r="1.8" fill="currentColor"/><circle cx="104" cy="5" r="1.8" fill="currentColor"/></svg>
+    <p>Okunuşu ve meali ile öğrenme oyunu · 7 ayet · Mekke’de inmiştir</p>
+  </header>
+
+  <nav role="tablist" id="tabs"></nav>
+  <section class="panel" id="game" aria-live="polite"></section>
+
+  <footer>Meal: Diyanet İşleri Başkanlığı meali esas alınmıştır. Hatasız biten her oyun ★★★ kazandırır.</footer>
+</div>
+
+<script>
+const AYET = [
+  {ok:"Bismillâhir rahmânir rahîm", tr:"Rahmân ve Rahîm olan Allah’ın adıyla.", b:2},
+  {ok:"Elhamdü lillâhi rabbil âlemîn", tr:"Hamd, âlemlerin Rabbi Allah’a mahsustur.", b:2},
+  {ok:"Errahmânir rahîm", tr:"O, Rahmân’dır, Rahîm’dir.", b:0},
+  {ok:"Mâliki yevmiddîn", tr:"Din gününün sahibidir.", b:0},
+  {ok:"İyyâke na’büdü ve iyyâke neste’în", tr:"(Allah’ım!) Yalnız sana ibadet eder, yalnız senden yardım dileriz.", b:4},
+  {ok:"İhdinas sırâtal müstakîm", tr:"Bize doğru yolu göster.", b:2},
+  {ok:"Sırâtallezîne en’amte aleyhim ğayril mağdûbi aleyhim veleddâllîn", tr:"Kendilerine nimet verdiklerinin yolunu; gazaba uğramışlarınkini ve sapmışlarınkini değil.", b:1},
+];
+const KELIME = [
+  ["Bismi","adıyla"],["Elhamdü","hamd, övgü"],["Rab","terbiye eden, yetiştiren"],["Âlemîn","âlemler"],
+  ["Rahîm","çok merhametli"],["Mâlik","sahip"],["Yevm","gün"],["Dîn","din, hesap (günü)"],
+  ["Na’büdü","ibadet ederiz"],["Neste’în","yardım dileriz"],["İhdinâ","bize göster, bizi ilet"],["Sırât","yol"],
+  ["Müstakîm","dosdoğru"],["En’amte","nimet verdin"],["Mağdûb","gazaba uğramış"],["Dâllîn","yolunu şaşıranlar"],
+];
+const MODES = [
+  {id:"sirala", ad:"Ayetleri Sırala", alt:"doğru sırayla dokun"},
+  {id:"meal", ad:"Okunuş ↔ Meal", alt:"eşleştir"},
+  {id:"kelime", ad:"Kelime ↔ Anlam", alt:"eşleştir"},
+  {id:"bosluk", ad:"Boşluğu Doldur", alt:"eksik kelime"},
+];
+
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for (const k in attrs){ if(k==="class") e.className=attrs[k]; else if(k.startsWith("on")) e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]); } kids.flat().forEach(c=>e.append(c)); return e; };
+const starsFor = h => h===0 ? 3 : h<=2 ? 2 : 1;
+const starStr = n => "★".repeat(n) + "☆".repeat(3-n);
+
+let best = {};
+try { best = JSON.parse(localStorage.getItem("fatiha-best-latin") || "{}"); } catch(e) {}
+function saveBest(mode, s){ if((best[mode]||0) < s){ best[mode]=s; try{localStorage.setItem("fatiha-best-latin",JSON.stringify(best))}catch(e){} } drawTabs(); }
+
+let current = "sirala";
+const game = document.getElementById("game");
+
+function drawTabs(){
+  const nav = document.getElementById("tabs"); nav.innerHTML = "";
+  MODES.forEach(m => nav.append(el("button",{role:"tab","aria-selected":String(m.id===current),onclick:()=>{current=m.id;drawTabs();start();}},
+    m.ad, el("small",{},m.alt), el("span",{class:"stars"}, best[m.id] ? starStr(best[m.id]) : ""))));
+}
+function head(title, hint, statEl){
+  return el("div",{class:"panel-head"}, el("h2",{},title), statEl, el("div",{class:"hint"},hint));
+}
+function result(hata, mode){
+  const s = starsFor(hata); saveBest(mode, s);
+  const msg = hata===0 ? "Mâşallah, hatasız!" : hata<=2 ? "Çok güzel!" : "Tamamlandı, bir daha dene!";
+  return el("div",{class:"result"}, el("div",{}, el("div",{class:"big"},msg), el("div",{},`Hata sayısı: ${hata}`)),
+    el("span",{class:"stars"},starStr(s)), el("button",{class:"btn",onclick:start},"Tekrar oyna"));
+}
+function flashWrong(b){ b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); setTimeout(()=>b.classList.remove("wrong"),600); }
+
+/* 1 — Sırala */
+function sirala(){
+  let next = 0, hata = 0;
+  const stat = el("span",{class:"stat"}); const upd=()=>stat.innerHTML=`Sıradaki: <b>${next+1}. ayet</b> · Hata: <b>${hata}</b>`;
+  const mushaf = el("div",{class:"mushaf"}, el("span",{class:"empty"},"Ayetler buraya doğru sırayla dizilecek"));
+  const pool = el("div",{class:"pool"});
+  shuffle(AYET.map((a,i)=>i)).forEach(i=>{
+    const b = el("button",{class:"chip ok-text"}, AYET[i].ok);
+    b.onclick = () => {
+      if (i !== next){ hata++; upd(); flashWrong(b); return; }
+      if (next===0) mushaf.innerHTML = "";
+      mushaf.append(el("div",{class:"mline"}, el("span",{class:"num"},String(i+1)),
+        el("div",{}, el("div",{class:"ok-text"},AYET[i].ok), el("div",{class:"tr"},AYET[i].tr))));
+      b.remove(); next++; upd();
+      if (next===AYET.length) game.append(result(hata,"sirala"));
+    };
+    pool.append(b);
+  });
+  upd();
+  game.append(head("Ayetleri sırala","Karışık verilen ayetlere Fâtiha’daki sırasıyla dokun. Doğru seçilen ayet meali ile birlikte yerine yerleşir.",stat), mushaf, pool);
+}
+
+/* 2 & 3 — Eşleştirme */
+function eslestir(mode, pairs, leftHead, rightHead, title, hint){
+  let hata = 0, bitti = 0, sel = null;
+  const stat = el("span",{class:"stat"}); const upd=()=>stat.innerHTML=`Eşleşen: <b>${bitti}/${pairs.length}</b> · Hata: <b>${hata}</b>`;
+  const L = el("div",{class:"col"}, el("div",{class:"colhead"},leftHead));
+  const R = el("div",{class:"col"}, el("div",{class:"colhead"},rightHead));
+  const pick = (b, side, id) => {
+    if (b.classList.contains("done")) return;
+    if (!sel || sel.side===side){ if(sel) sel.b.classList.remove("sel"); sel={b,side,id}; b.classList.add("sel"); return; }
+    if (sel.id===id){ [sel.b,b].forEach(x=>{x.classList.remove("sel");x.classList.add("done");x.disabled=true}); bitti++; }
+    else { hata++; sel.b.classList.remove("sel"); flashWrong(sel.b); flashWrong(b); }
+    sel=null; upd();
+    if (bitti===pairs.length) game.append(result(hata,mode));
+  };
+  shuffle(pairs.map((p,i)=>i)).forEach(i=>{ const b=el("button",{class:"chip ok-text"},pairs[i][0]); b.onclick=()=>pick(b,"L",i); L.append(b); });
+  shuffle(pairs.map((p,i)=>i)).forEach(i=>{ const b=el("button",{class:"chip tr"},pairs[i][1]); b.onclick=()=>pick(b,"R",i); R.append(b); });
+  upd();
+  game.append(head(title,hint,stat), el("div",{class:"cols"},L,R));
+}
+
+/* 4 — Boşluk doldur */
+function bosluk(){
+  const allWords = [...new Set(AYET.flatMap(a=>a.ok.split(" ")))];
+  let q = 0, hata = 0;
+  const stat = el("span",{class:"stat"});
+  const area = el("div",{style:"display:flex;flex-direction:column;gap:16px"});
+  game.append(head("Boşluğu doldur","Ayetteki eksik kelimeyi seç. Altındaki meal ipucu verir.",stat), area);
+  const st = () => stat.innerHTML = `Ayet: <b>${q+1}/7</b> · Hata: <b>${hata}</b>`;
+  function show(){
+    st(); area.innerHTML = "";
+    const a = AYET[q], w = a.ok.split(" "), dogru = w[a.b];
+    const blank = el("span",{class:"blank"}," ");
+    const line = el("div",{class:"q ok-text"}, el("span",{class:"num"},String(q+1)));
+    w.forEach((x,i)=> line.append(i===a.b ? blank : el("span",{},x)));
+    const norm = s => s.toLocaleLowerCase("tr");
+    const yanlis = shuffle(allWords.filter(x=>norm(x)!==norm(dogru))).slice(0,2);
+    const opts = el("div",{class:"opts"});
+    shuffle([dogru,...yanlis]).forEach(x=>{
+      const b = el("button",{class:"chip ok-text"},x);
+      b.onclick = () => {
+        if (x!==dogru){ hata++; st(); flashWrong(b); return; }
+        blank.textContent = dogru; b.classList.add("done");
+        opts.querySelectorAll("button").forEach(o=>o.disabled=true);
+        q++;
+        if (q===AYET.length) area.append(result(hata,"bosluk"));
+        else area.append(el("div",{class:"row"}, el("button",{class:"btn",onclick:show},"Sonraki ayet →")));
+      };
+      opts.append(b);
+    });
+    area.append(line, el("p",{class:"meal"},a.tr), opts);
+  }
+  show();
+}
+
+function start(){
+  game.innerHTML = "";
+  if (current==="sirala") sirala();
+  else if (current==="meal") eslestir("meal", AYET.map(a=>[a.ok, a.tr]), "Okunuş", "Meal",
+    "Okunuş ile mealini eşleştir","Önce bir ayete, sonra onun mealine dokun (ya da tersi).");
+  else if (current==="kelime") eslestir("kelime", shuffle(KELIME).slice(0,6), "Kelime", "Anlamı",
+    "Kelime ile anlamını eşleştir","Her turda Fâtiha’dan 6 kelime gelir. Kelimeye, sonra anlamına dokun.");
+  else bosluk();
+}
+drawTabs(); start();
+</script>
